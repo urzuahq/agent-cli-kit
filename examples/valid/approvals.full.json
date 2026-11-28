@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "pr_author": "alice",
+  "pr_author_id": 1001,
+  "last_pusher": "alice",
+  "last_pusher_id": 1001,
+  "head_sha": "2222222222222222222222222222222222222222",
+  "approvers": ["bob"],
+  "approvals": [
+    {"login": "bob", "id": 1002, "type": "User", "commit": "2222222222222222222222222222222222222222"},
+    {"login": "carol", "id": 1003, "type": "User", "commit": "1111111111111111111111111111111111111111"}
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/urzuahq/agent-cli-kit/main/schemas/approvals.schema.json",
+  "title": "Approvals file (draft)",
+  "type": "object",
+  "required": ["schema", "pr_author", "head_sha", "approvers"],
+  "properties": {
+    "schema": {"const": 1},
+    "pr_author": {
+      "description": "Login of the account that opened the pull request.",
+      "type": ["string", "null"],
+      "pattern": "\\S"
+    },
+    "pr_author_id": {
+      "description": "The forge's stable numeric id for that account.",
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "last_pusher": {
+      "description": "Login of the account that pushed the head commit.",
+      "type": ["string", "null"],
+      "pattern": "\\S"
+    },
+    "last_pusher_id": {"type": ["integer", "null"], "minimum": 0},
+    "head_sha": {"$ref": "#/$defs/commit"},
+    "approvers": {
+      "description": "Logins whose latest review is an approval given on head_sha.",
+      "type": "array",
+      "items": {"type": "string", "pattern": "\\S"}
+    },
+    "approvals": {
+      "description": "Each reviewer whose latest review is an approval, on any commit.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["login", "id", "type", "commit"],
+        "properties": {
+          "login": {"type": "string", "pattern": "\\S"},
+          "id": {"type": "integer", "minimum": 0},
+          "type": {
+            "description": "The forge's account type, copied as given. Whether a type counts is the reader's policy.",
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "commit": {"$ref": "#/$defs/commit"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+  }
+}
