@@ -19,14 +19,16 @@ it is structured and declared.
 | Run (1.1) | A command that runs other checks | The gate, plus `checks` (not required when `status` is `not-run`) |
 
 A tool also answers `<tool> describe`, and a gate writes a receipt for each run. Both are in the
-RFC.
+RFC. A tool that judges who opened and approved a pull request reads an approvals file that CI
+writes from the forge's API, which [RFC-5](docs/rfc/RFC-5-the-approvals-file.md) defines.
 
 ## How a tool conforms
 
 Validate the tool's own output against the schemas, in the tool's own tests: `report.schema.json`
 for a base report, `gate-report.schema.json` for a gate report, `run-report.schema.json` for a run
-report, `describe.schema.json` for `describe`. [`examples/`](examples) shows what passes and what
-does not.
+report, `describe.schema.json` for `describe`. A tool that reads the approvals file is checked
+against `approvals.schema.json`, a draft. [`examples/`](examples) shows what passes and what does
+not.
 
 Vendor the schemas from a release tag. Tests then run against the local copy and need no network.
 The current release is `v1.0.0`.
@@ -73,7 +75,8 @@ To move to a newer release, run the vendoring commands again with the new tag an
 A release is a tag `v<major>.<minor>.<patch>`; `<major>.<minor>` is the `contract_version` a tool
 prints. A patch changes nothing a schema accepts, a minor adds optional keys or list values, and a
 major may break. The
-receipt schema is a draft and may change in any release. The rules are in RFC-1 §4.
+receipt schema and the approvals-file schema (`approvals.schema.json`) are drafts and may change in
+any release. The rules are in RFC-1 §4.
 
 A consumer may read the schemas with its own code and stop on a JSON Schema keyword it does not
 know. The schemas use a fixed list of keywords, held in `scripts/check_keywords.py`, and the check

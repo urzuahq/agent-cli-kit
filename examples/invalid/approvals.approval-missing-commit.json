@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "pr_author": "alice",
+  "head_sha": "1111111111111111111111111111111111111111",
+  "approvers": ["bob"],
+  "approvals": [
+    {"login": "bob", "id": 1002, "type": "User"}
+  ]
+}
