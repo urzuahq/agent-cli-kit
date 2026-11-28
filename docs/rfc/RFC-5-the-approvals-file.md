@@ -10,8 +10,9 @@ Author: beauwilliams
 
 A CI workflow can ask the forge who opened a pull request, who pushed its head commit and who
 approved it. A tool that judges the change does not call the forge itself: what it judges arrives
-as declared input (RFC-4). So the workflow writes the answer to a file, and the tool reads the file. This RFC defines that file and
-its schema, `schemas/approvals.schema.json`, so that urzua's CI gate and garita read the same one.
+as declared input (RFC-4). So the workflow writes the answer to a file, and the tool reads the
+file. This RFC defines that file and its schema, `schemas/approvals.schema.json`, so that urzua's
+CI gate and garita read the same one.
 
 The file reports facts about one pull request at one head commit. It does not say whose approval
 counts. That is each tool's policy.
