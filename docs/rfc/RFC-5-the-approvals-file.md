@@ -74,8 +74,8 @@ null where the type allows it.
 | `last_pusher_id` | integer ≥ 0, or null | The forge's stable numeric id of that account. |
 | `approvals` | list of approval entries | Each approving reviewer, with what a reader needs to judge the approval. |
 
-A login is a non-blank string. Logins are shown to a person and compared for display. **Readers
-compare accounts by `id`**, never by login, wherever the file carries an id.
+A login is a non-blank string. **Readers compare accounts by `id`**, never by login, wherever the
+file carries an id; a login identifies an account only where the file has no id for it.
 
 An entry of `approvals` has four keys, all required, and no others:
 
@@ -106,8 +106,8 @@ the receipt makes, and urzua's reader ignores unknown keys. An entry of `approva
 JSON Schema cannot state these, so they are rules for the workflow that writes the file.
 
 - **`approvers` is unchanged in meaning.** When `approvals` is present, `approvers` equals the
-  `login` of each entry whose `commit` equals `head_sha`, and nothing else. A reader that finds the
-  two disagree treats the file as unreadable.
+  `login` of each entry whose `commit` equals `head_sha`, and nothing else. A reader that reads
+  both keys and finds them disagree treats the file as unreadable.
 - **Each reviewer appears once.** No login and no `id` is listed twice in `approvals`.
 - **`head_sha` is the head commit the reviews were read against.** If the head moves between the
   reads, an approval's `commit` differs from `head_sha` and the approval counts as stale, never as
@@ -181,8 +181,8 @@ question below.
    or should a field that cannot be additive wait for a new file?
 4. **Dismissed reviews.** Revocation needs none, because a dismissed reviewer is simply not listed.
    Does any reader need to see that an approval was dismissed, or that changes were requested?
-5. **Who pushed head.** `last_pusher` needs a field of the forge's API, and I have not verified
-   which. The pull request response and the reviews response do not name a pusher. A commit's
+5. **Who pushed head.** `last_pusher` needs a field of the forge's API, and which one is not yet
+   settled. The pull request response and the reviews response do not name a pusher. A commit's
    author and committer are not the pusher. The candidates are the `sender` of the triggering event
    when it is a push to the pull request, which is wrong for a run started by a label or a re-run,
    the `pusher` of a push event, and the repository events list, which keeps only recent events.
