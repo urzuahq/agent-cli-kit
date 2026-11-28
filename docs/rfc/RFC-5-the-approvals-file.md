@@ -94,10 +94,21 @@ add some. Whether a type counts is the reader's policy: garita counts only `User
 
 The list holds approvals only and has no `state` field. Each reviewer appears once, with their
 latest review, and is listed only when that latest review is an approval. A reviewer's latest
-review is the latest of their approving, changes-requesting and dismissing reviews, as in urzua's
-writer today. A review that only comments changes nothing. So a reviewer who later requested
-changes, or whose approval was dismissed, is not listed. An approval given on an older commit is
-listed with that commit, so a reader can see it is stale and need not be told.
+review is the latest of their approving, changes-requesting and dismissing reviews, on any commit,
+ordered by when it was submitted, as in urzua's writer today. A review that only comments changes
+nothing. So a reviewer who later requested changes, or whose approval was dismissed, is not listed,
+and since there is one latest review per reviewer, no login or id is listed twice. An approval
+given on an older commit is listed with that commit, so a reader can see it is stale and need not
+be told.
+
+**Why approvals only.** urzua asked that changes-requesting and dismissing reviews be kept in the
+list with their state, so the latest-review rule could be checked. garita asked for approvals only.
+The list stays approvals only. A reader counts the entries of `approvals` as seats, and an entry
+that is not an approval would be one a reader must remember to skip, so a reader that forgot would
+count a revoked approval. The latest-review rule is the writer's, and a file is no more checkable
+than the workflow that writes it (§6). If a reader later needs every decisive review, an optional
+`reviews` key with a `state` for each can be added at `"schema": 1` without changing what
+`approvals` means. `type` stays the account type and never carries a review state.
 
 The top level allows other keys: the schema sets no `additionalProperties` there, the same choice
 the receipt makes, and urzua's reader ignores unknown keys. An entry of `approvals` allows other
@@ -179,13 +190,21 @@ today is valid as it is: the four required keys are those it prints.
 - urzua's reader ignores unknown keys, so it reads a file with every key in §2 unchanged.
 - Comparing accounts by `id` is a later, additive change to urzua's reader. That change is urzua's
   to make. The kit only defines the keys.
-- urzua's writer, `actors.sh`, can add the new keys from the API responses it already reads: the
-  pull request's `user.id`, a review's `user.id` and `user.type`, and a review's `commit_id`.
+- urzua's writer, `actors.sh`, can add the new keys from the API responses it already reads, with
+  no new call: the pull request's `user.id`, a review's `user.id` and `user.type`, and a review's
+  `commit_id`. urzua has confirmed this.
 - garita reads the file with its own reader, and refuses a file whose `head_sha` is not the commit
   it judges.
 
-The one value `actors.sh` does not read today is who pushed the head commit. It is an open
-question below.
+The one value `actors.sh` does not read today is who pushed the head commit, and it needs one new
+call. Neither the pull request nor the commit names the pusher: a commit's author and committer
+can be set by anyone. The source is the repository's activity list for the head branch,
+`GET /repos/{head_repo}/activity?ref=refs/heads/{head_ref}&activity_type=push`, taking the entry
+whose `after` equals `head_sha`; its `actor.login` and `actor.id` are `last_pusher` and
+`last_pusher_id`. A writer that cannot read it, for example because the forge refuses a fork's
+activity, writes null and never a guess. The `sender` of a `synchronize` event is not a source,
+since a later event changes it. This source has not been tried against a live pull request; open
+question 2 asks for that test.
 
 ## Open questions
 
@@ -194,13 +213,10 @@ question below.
    in one workflow find the same file? garita asks only that the runner's temporary directory be
    recommended, not required. urzua's gate action writes `actors.json` in its job's own output
    directory; garita reads it only if that directory is outside the checkout.
-2. **Who pushed head.** `last_pusher` needs a field of the forge's API, and which one is not yet
-   settled. The pull request response and the reviews response do not name a pusher. A commit's
-   author and committer are not the pusher. The candidates are the `sender` of the triggering event
-   when it is a push to the pull request, which is wrong for a run started by a label or a re-run,
-   the `pusher` of a push event, and the repository events list, which keeps only recent events.
-   Each may need another call or another event. Until one is chosen, a writer leaves `last_pusher`
-   and `last_pusher_id` null or out, and garita fails closed on its rules about the pusher.
+2. **The pusher source, tested.** §7 names the activity list as the source of `last_pusher`. A
+   writer test against a live pull request, including one from a fork, should confirm it before
+   garita relies on the field. Until then a writer may leave `last_pusher` and `last_pusher_id`
+   null or out, and garita fails closed on its rules about the pusher.
 
 ## Revisions
 
@@ -210,6 +226,7 @@ question below.
 | 2026-11-28 | garita answered revocation and signing: no field for either, and no digest in the file, since garita keeps the file's sha256 in its receipt (§6). The file is written outside the checkout, and a reader refuses one inside it (§1). |
 | 2026-11-28 | garita confirmed `head_sha` and the writer rules. An `approvals` entry is open to other keys, so a new optional key stays additive, and the rule for moving to `schema` 2 is stated (§2). |
 | 2026-11-28 | urzua confirmed its reader and writer as described, and that it needs no closed `type` set and no record of dismissed reviews, so both questions are closed. The trust section says the file proves authorship, not who decided (§6). |
+| 2026-11-28 | urzua named the source of `last_pusher` (§7) and confirmed the writer rules. `approvals` stays approvals only, against urzua's request to keep other reviews with their state; the reason and the additive way to add them are in §2. |
 
 ## Non-goals
 
