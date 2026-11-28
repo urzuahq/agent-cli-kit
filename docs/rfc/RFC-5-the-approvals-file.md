@@ -49,8 +49,10 @@ would have to write two files. One schema, owned here, lets one workflow step se
 The file is an input to one run of one tool. A CI workflow writes it from the forge's API, one file
 for each pull request and for one head commit. Nobody commits it, and a later run writes a new one.
 
-It is JSON. Its name and location are the caller's to choose and the tool is told where it is
-(open question 2 asks whether the kit should fix them).
+It is JSON. The workflow writes it outside the repository's checkout, for example under the
+runner's temporary directory, and tells the tool where it is. A file inside the working tree could
+have been committed by the change under review, so a reader refuses one; garita does so. The file's
+name is the caller's to choose (open question 2).
 
 ### 2. The keys
 
@@ -147,6 +149,11 @@ forge, and cannot tell a file that came from the API from one a change wrote for
 workflow that writes the file must be one the change under review cannot alter, which is the
 host's setting and not something the schema can enforce.
 
+The file carries no signature and no digest. It is written and read in the same CI run, by a
+workflow defined on the target branch, under a check the forge requires, so its trust is the
+workflow's and the forge's, and a signature would add none. A reader that wants a record of what it
+read keeps the digest itself: garita records the file's sha256 in its own receipt.
+
 A tool never fetches. A file that is missing, unreadable, not JSON, or of another `schema` is the
 reader's could-not-run and never a pass. urzua already behaves so: `urzua check --actors` on such a
 file exits 2 with a `not-run` report, because a run told who made a change and unable to read it
@@ -173,14 +180,17 @@ question below.
 
 1. **The `type` values.** This RFC names `User`, `Bot`, `Organization` and `Mannequin` for GitHub
    and leaves the schema open. Should the kit list a closed set instead, or a set for each forge?
-2. **The file's name and location.** The caller chooses today. Should the kit name one, such as a
-   fixed file name in the workflow's temporary directory, so that two tools in one workflow find
-   the same file?
+2. **The file's name.** The file lives outside the checkout (§1) and the caller names it. Should
+   the kit fix a name, such as one file name in the runner's temporary directory, so that two tools
+   in one workflow find the same file?
 3. **`schema` 2.** The file stays at 1 while every change is additive. If a later field cannot be
    additive, `schema` goes to 2, and urzua's reader refuses it as it does today. Is that the rule,
    or should a field that cannot be additive wait for a new file?
 4. **Dismissed reviews.** Revocation needs none, because a dismissed reviewer is simply not listed.
    Does any reader need to see that an approval was dismissed, or that changes were requested?
+   garita needs neither: it counts only approvals that stand, and a dismissal is a review event, so
+   the workflow runs again and writes a new file. A per-review `state` would be a later, optional
+   addition if urzua wants every review. urzua's answer is awaited.
 5. **Who pushed head.** `last_pusher` needs a field of the forge's API, and which one is not yet
    settled. The pull request response and the reviews response do not name a pusher. A commit's
    author and committer are not the pusher. The candidates are the `sender` of the triggering event
@@ -188,16 +198,13 @@ question below.
    the `pusher` of a push event, and the repository events list, which keeps only recent events.
    Each may need another call or another event. Until one is chosen, a writer leaves `last_pusher`
    and `last_pusher_id` null or out, and garita's rules about the pusher cannot be judged.
-6. **Signing or hashing.** Should the file carry a digest, or be signed, so that a reader can tell
-   it was not changed after the workflow wrote it? It would not make the workflow itself more
-   trustworthy, since the file is only as trustworthy as the workflow and token that write it
-   (§6).
 
 ## Revisions
 
 | Date | Change |
 |---|---|
 | 2026-11-28 | Draft. The maintainer was asked "Put the shared approvals-file schema to agent-cli-kit" (decision 5, on the org's status page) and answered "yes". The record builds on urzua's actors file, adds only optional keys, and takes garita's needs: stable ids, the forge's account type, and the commit of each approval. |
+| 2026-11-28 | garita answered revocation and signing: no field for either, and no digest in the file, since garita keeps the file's sha256 in its receipt (§6). The file is written outside the checkout, and a reader refuses one inside it (§1). |
 
 ## Non-goals
 
