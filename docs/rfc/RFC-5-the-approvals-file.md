@@ -52,7 +52,7 @@ for each pull request and for one head commit. Nobody commits it, and a later ru
 It is JSON. The workflow writes it outside the repository's checkout, for example under the
 runner's temporary directory, and tells the tool where it is. A file inside the working tree could
 have been committed by the change under review, so a reader refuses one; garita does so. The file's
-name is the caller's to choose (open question 2).
+name is the caller's to choose (open question 1).
 
 ### 2. The keys
 
