@@ -9,8 +9,8 @@ Author: beauwilliams
 ## Summary
 
 A CI workflow can ask the forge who opened a pull request, who pushed its head commit and who
-approved it. A tool that judges the change cannot ask, because a tool never fetches (RFC-4). So the
-workflow writes the answer to a file, and the tool reads the file. This RFC defines that file and
+approved it. A tool that judges the change does not call the forge itself: what it judges arrives
+as declared input (RFC-4). So the workflow writes the answer to a file, and the tool reads the file. This RFC defines that file and
 its schema, `schemas/approvals.schema.json`, so that urzua's CI gate and garita read the same one.
 
 The file reports facts about one pull request at one head commit. It does not say whose approval
@@ -29,8 +29,10 @@ status page). They answered "yes" on 2026-11-28.
 writes `{"schema": 1, "pr_author": "alice", "head_sha": "<sha>", "approvers": ["bob"]}`, and
 `urzua check --actors FILE` reads it. A reviewer's latest approving, changes-requesting or
 dismissing review is the one that counts, and an approval is listed only when it was given on the
-head commit. The reader requires `"schema": 1`, a `pr_author` that is a non-blank string or null,
-and an `approvers` that is a list of non-blank strings, or null or absent. It trims logins and
+head commit. The reader requires `"schema": 1`, a `pr_author` that is a non-blank string, null or
+absent, and an `approvers` that is a list of non-blank strings, or null or absent. It also accepts
+a file with no `head_sha`, so it reads some files this schema rejects; the schema requires both
+keys, which urzua's writer always prints. It trims logins and
 compares them without regard to case. It ignores every other key, and it does not read `head_sha`.
 
 **garita needs more than that file says.** It judges how many approvals a change has and from what
@@ -103,7 +105,8 @@ be told.
 
 **Why approvals only.** urzua asked that changes-requesting and dismissing reviews be kept in the
 list with their state, so the latest-review rule could be checked. garita asked for approvals only.
-The list stays approvals only. A reader counts the entries of `approvals` as seats, and an entry
+The list stays approvals only. A reader counts as seats the entries whose `commit` equals
+`head_sha`, and an entry
 that is not an approval would be one a reader must remember to skip, so a reader that forgot would
 count a revoked approval. The latest-review rule is the writer's, and a file is no more checkable
 than the workflow that writes it (§6). If a reader later needs every decisive review, an optional
@@ -138,8 +141,9 @@ JSON Schema cannot state these, so they are rules for the workflow that writes t
 
 **Who counts is each tool's own policy.** The file reports facts. Whether the author may approve,
 whether the pusher may approve, whether a bot counts, and how many approvals a change needs are
-decisions of the tool that reads it. An entry in `approvals` grants one seat toward the approvals
-the reader's policy requires, and nothing more. A file with `approvers` and no `approvals` is valid,
+decisions of the tool that reads it. An entry in `approvals` whose `commit` equals `head_sha`
+grants one seat toward the approvals the reader's policy requires, and nothing more; a stale entry
+grants none (§5). A file with `approvers` and no `approvals` is valid,
 and a reader that counts seats only from `approvals`, as garita does, finds none in it.
 
 Two things are left out on purpose. The person a change was requested by is not in the file:
@@ -193,18 +197,25 @@ today is valid as it is: the four required keys are those it prints.
 - urzua's writer, `actors.sh`, can add the new keys from the API responses it already reads, with
   no new call: the pull request's `user.id`, a review's `user.id` and `user.type`, and a review's
   `commit_id`. urzua has confirmed this.
+- urzua's writer groups reviews by login today. Once it writes ids, it groups them by `id`, so a
+  renamed account is still one reviewer and the rule in §3 that no login or id is listed twice
+  holds.
 - garita reads the file with its own reader, and refuses a file whose `head_sha` is not the commit
   it judges.
 
 The one value `actors.sh` does not read today is who pushed the head commit, and it needs one new
 call. Neither the pull request nor the commit names the pusher: a commit's author and committer
-can be set by anyone. The source is the repository's activity list for the head branch,
-`GET /repos/{head_repo}/activity?ref=refs/heads/{head_ref}&activity_type=push`, taking the entry
-whose `after` equals `head_sha`; its `actor.login` and `actor.id` are `last_pusher` and
-`last_pusher_id`. A writer that cannot read it, for example because the forge refuses a fork's
-activity, writes null and never a guess. The `sender` of a `synchronize` event is not a source,
-since a later event changes it. This source has not been tried against a live pull request; open
-question 2 asks for that test.
+can be set by anyone. The source is the head repository's activity list for the head branch,
+`GET /repos/{owner}/{repo}/activity?ref=refs/heads/{head_ref}`, where `{owner}/{repo}` is the pull
+request's `head.repo.full_name`, so a fork's own repository is asked. The writer takes the entry
+whose `after` equals `head_sha`, whatever its `activity_type`: an ordinary push, a force push and
+the push that created the branch all move the head. The list is newest first and paged, so the
+writer reads pages until it finds the entry or runs out. The entry's `actor` is an account object,
+and its `actor.login` and `actor.id` are `last_pusher` and `last_pusher_id`. A writer that cannot
+read the list, or finds no entry for `head_sha`, writes null and never a guess. The `sender` of a
+`synchronize` event is not a source, not even as a fallback, since a later event changes it.
+urzua checked the response on a live pull request on 2026-11-28, and its `actor` was an object
+with `login` and `id`; open question 2 lists what is still untested.
 
 ## Open questions
 
@@ -214,8 +225,9 @@ question 2 asks for that test.
    recommended, not required. urzua's gate action writes `actors.json` in its job's own output
    directory; garita reads it only if that directory is outside the checkout.
 2. **The pusher source, tested.** §7 names the activity list as the source of `last_pusher`. A
-   writer test against a live pull request, including one from a fork, should confirm it before
-   garita relies on the field. Until then a writer may leave `last_pusher` and `last_pusher_id`
+   writer test should confirm it before garita relies on the field: a pull request from a fork, a
+   head moved by a force push, a branch whose only push created it, and how long the forge keeps
+   activity entries. Until then a writer may leave `last_pusher` and `last_pusher_id`
    null or out, and garita fails closed on its rules about the pusher.
 
 ## Revisions
@@ -227,6 +239,7 @@ question 2 asks for that test.
 | 2026-11-28 | garita confirmed `head_sha` and the writer rules. An `approvals` entry is open to other keys, so a new optional key stays additive, and the rule for moving to `schema` 2 is stated (§2). |
 | 2026-11-28 | urzua confirmed its reader and writer as described, and that it needs no closed `type` set and no record of dismissed reviews, so both questions are closed. The trust section says the file proves authorship, not who decided (§6). |
 | 2026-11-28 | urzua named the source of `last_pusher` (§7) and confirmed the writer rules. `approvals` stays approvals only, against urzua's request to keep other reviews with their state; the reason and the additive way to add them are in §2. |
+| 2026-11-28 | After review: only an entry on `head_sha` is a seat (§2, §4); urzua's reader accepts a file without `pr_author` or `head_sha`; the pusher entry is matched on `after` whatever its activity type, across pages, from the head repository (§7). |
 
 ## Non-goals
 
@@ -238,6 +251,6 @@ question 2 asks for that test.
 ## References
 
 - RFC-1, the agent CLI contract, §4: releases and draft schemas
-- RFC-4, structured in and out: a tool declares its inputs and never fetches
+- RFC-4, structured in and out: a tool declares its inputs
 - urzua `SPEC-3`, configuration: the actors file, and its `diff.decider-required` rule
 - garita's draft RFC on approvals
