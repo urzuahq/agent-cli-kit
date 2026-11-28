@@ -43,8 +43,7 @@
             "pattern": "\\S"
           },
           "commit": {"$ref": "#/$defs/commit"}
-        },
-        "additionalProperties": false
+        }
       }
     }
   },

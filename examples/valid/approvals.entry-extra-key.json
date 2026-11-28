@@ -4,6 +4,6 @@
   "head_sha": "1111111111111111111111111111111111111111",
   "approvers": ["bob"],
   "approvals": [
-    {"login": "bob", "id": 1002, "type": "User", "commit": "1111111111111111111111111111111111111111", "state": "APPROVED"}
+    {"login": "bob", "id": 1002, "type": "User", "commit": "1111111111111111111111111111111111111111", "email": "bob@example.com"}
   ]
 }

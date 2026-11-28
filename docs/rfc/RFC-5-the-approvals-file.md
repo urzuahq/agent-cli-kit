@@ -79,7 +79,7 @@ null where the type allows it.
 A login is a non-blank string. **Readers compare accounts by `id`**, never by login, wherever the
 file carries an id; a login identifies an account only where the file has no id for it.
 
-An entry of `approvals` has four keys, all required, and no others:
+An entry of `approvals` has four keys, all required:
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -100,8 +100,14 @@ changes, or whose approval was dismissed, is not listed. An approval given on an
 listed with that commit, so a reader can see it is stale and need not be told.
 
 The top level allows other keys: the schema sets no `additionalProperties` there, the same choice
-the receipt makes, and urzua's reader ignores unknown keys. An entry of `approvals` is closed with
-`additionalProperties: false`, so a misspelt key in an entry is an error and not a silent absence.
+the receipt makes, and urzua's reader ignores unknown keys. An entry of `approvals` allows other
+keys too. A closed entry would make every new optional key, such as a reviewer's email, an error
+for a reader still on an older copy of the schema, and so would not be additive. A reader ignores a
+key it does not know, in an entry as at the top level.
+
+**The version.** A change that only adds optional keys keeps `"schema": 1`. A change that removes or
+redefines a key, or adds a required one, moves `schema` to 2. A reader refuses a `schema` it does
+not know, as urzua's reader does today.
 
 ### 3. Rules for a writer
 
@@ -122,7 +128,8 @@ JSON Schema cannot state these, so they are rules for the workflow that writes t
 **Who counts is each tool's own policy.** The file reports facts. Whether the author may approve,
 whether the pusher may approve, whether a bot counts, and how many approvals a change needs are
 decisions of the tool that reads it. An entry in `approvals` grants one seat toward the approvals
-the reader's policy requires, and nothing more.
+the reader's policy requires, and nothing more. A file with `approvers` and no `approvals` is valid,
+and a reader that counts seats only from `approvals`, as garita does, finds none in it.
 
 Two things are left out on purpose. The person a change was requested by is not in the file:
 garita reads that from a git trailer. The class of a change and the number of seats it needs are
@@ -179,25 +186,24 @@ question below.
 ## Open questions
 
 1. **The `type` values.** This RFC names `User`, `Bot`, `Organization` and `Mannequin` for GitHub
-   and leaves the schema open. Should the kit list a closed set instead, or a set for each forge?
+   and leaves the schema open. garita keeps it open and counts only `User`, so a type it does not
+   know fails closed. Does urzua need a closed set, or a set for each forge?
 2. **The file's name.** The file lives outside the checkout (§1) and the caller names it. Should
    the kit fix a name, such as one file name in the runner's temporary directory, so that two tools
-   in one workflow find the same file?
-3. **`schema` 2.** The file stays at 1 while every change is additive. If a later field cannot be
-   additive, `schema` goes to 2, and urzua's reader refuses it as it does today. Is that the rule,
-   or should a field that cannot be additive wait for a new file?
-4. **Dismissed reviews.** Revocation needs none, because a dismissed reviewer is simply not listed.
+   in one workflow find the same file? garita asks only that the runner's temporary directory be
+   recommended, not required.
+3. **Dismissed reviews.** Revocation needs none, because a dismissed reviewer is simply not listed.
    Does any reader need to see that an approval was dismissed, or that changes were requested?
    garita needs neither: it counts only approvals that stand, and a dismissal is a review event, so
    the workflow runs again and writes a new file. A per-review `state` would be a later, optional
    addition if urzua wants every review. urzua's answer is awaited.
-5. **Who pushed head.** `last_pusher` needs a field of the forge's API, and which one is not yet
+4. **Who pushed head.** `last_pusher` needs a field of the forge's API, and which one is not yet
    settled. The pull request response and the reviews response do not name a pusher. A commit's
    author and committer are not the pusher. The candidates are the `sender` of the triggering event
    when it is a push to the pull request, which is wrong for a run started by a label or a re-run,
    the `pusher` of a push event, and the repository events list, which keeps only recent events.
    Each may need another call or another event. Until one is chosen, a writer leaves `last_pusher`
-   and `last_pusher_id` null or out, and garita's rules about the pusher cannot be judged.
+   and `last_pusher_id` null or out, and garita fails closed on its rules about the pusher.
 
 ## Revisions
 
@@ -205,6 +211,7 @@ question below.
 |---|---|
 | 2026-11-28 | Draft. The maintainer was asked "Put the shared approvals-file schema to agent-cli-kit" (decision 5, on the org's status page) and answered "yes". The record builds on urzua's actors file, adds only optional keys, and takes garita's needs: stable ids, the forge's account type, and the commit of each approval. |
 | 2026-11-28 | garita answered revocation and signing: no field for either, and no digest in the file, since garita keeps the file's sha256 in its receipt (§6). The file is written outside the checkout, and a reader refuses one inside it (§1). |
+| 2026-11-28 | garita confirmed `head_sha` and the writer rules. An `approvals` entry is open to other keys, so a new optional key stays additive, and the rule for moving to `schema` 2 is stated (§2). |
 
 ## Non-goals
 
