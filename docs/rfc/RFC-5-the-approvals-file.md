@@ -30,8 +30,8 @@ writes `{"schema": 1, "pr_author": "alice", "head_sha": "<sha>", "approvers": ["
 `urzua check --actors FILE` reads it. A reviewer's latest approving, changes-requesting or
 dismissing review is the one that counts, and an approval is listed only when it was given on the
 head commit. The reader requires `"schema": 1`, a `pr_author` that is a non-blank string or null,
-and an `approvers` that is a list of non-blank strings, or null or absent. It ignores every other
-key, and it does not read `head_sha`.
+and an `approvers` that is a list of non-blank strings, or null or absent. It trims logins and
+compares them without regard to case. It ignores every other key, and it does not read `head_sha`.
 
 **garita needs more than that file says.** It judges how many approvals a change has and from what
 kind of account, and it compares accounts by identity. For that it needs the account that pushed
@@ -107,7 +107,7 @@ key it does not know, in an entry as at the top level.
 
 **The version.** A change that only adds optional keys keeps `"schema": 1`. A change that removes or
 redefines a key, or adds a required one, moves `schema` to 2. A reader refuses a `schema` it does
-not know, as urzua's reader does today.
+not know, as urzua's reader does today, so a move to 2 waits for a urzua release that reads it.
 
 ### 3. Rules for a writer
 
@@ -161,6 +161,10 @@ workflow defined on the target branch, under a check the forge requires, so its 
 workflow's and the forge's, and a signature would add none. A reader that wants a record of what it
 read keeps the digest itself: garita records the file's sha256 in its own receipt.
 
+**The file proves authorship and approval, not who decided.** Where agents open pull requests under
+the maintainer's own token, `pr_author` is always the maintainer. Numeric ids, `last_pusher` and the
+commit of each approval do not change that. Only a separate identity for the agent would.
+
 A tool never fetches. A file that is missing, unreadable, not JSON, or of another `schema` is the
 reader's could-not-run and never a pass. urzua already behaves so: `urzua check --actors` on such a
 file exits 2 with a `not-run` report, because a run told who made a change and unable to read it
@@ -185,19 +189,12 @@ question below.
 
 ## Open questions
 
-1. **The `type` values.** This RFC names `User`, `Bot`, `Organization` and `Mannequin` for GitHub
-   and leaves the schema open. garita keeps it open and counts only `User`, so a type it does not
-   know fails closed. Does urzua need a closed set, or a set for each forge?
-2. **The file's name.** The file lives outside the checkout (§1) and the caller names it. Should
+1. **The file's name.** The file lives outside the checkout (§1) and the caller names it. Should
    the kit fix a name, such as one file name in the runner's temporary directory, so that two tools
    in one workflow find the same file? garita asks only that the runner's temporary directory be
-   recommended, not required.
-3. **Dismissed reviews.** Revocation needs none, because a dismissed reviewer is simply not listed.
-   Does any reader need to see that an approval was dismissed, or that changes were requested?
-   garita needs neither: it counts only approvals that stand, and a dismissal is a review event, so
-   the workflow runs again and writes a new file. A per-review `state` would be a later, optional
-   addition if urzua wants every review. urzua's answer is awaited.
-4. **Who pushed head.** `last_pusher` needs a field of the forge's API, and which one is not yet
+   recommended, not required. urzua's gate action writes `actors.json` in its job's own output
+   directory; garita reads it only if that directory is outside the checkout.
+2. **Who pushed head.** `last_pusher` needs a field of the forge's API, and which one is not yet
    settled. The pull request response and the reviews response do not name a pusher. A commit's
    author and committer are not the pusher. The candidates are the `sender` of the triggering event
    when it is a push to the pull request, which is wrong for a run started by a label or a re-run,
@@ -212,6 +209,7 @@ question below.
 | 2026-11-28 | Draft. The maintainer was asked "Put the shared approvals-file schema to agent-cli-kit" (decision 5, on the org's status page) and answered "yes". The record builds on urzua's actors file, adds only optional keys, and takes garita's needs: stable ids, the forge's account type, and the commit of each approval. |
 | 2026-11-28 | garita answered revocation and signing: no field for either, and no digest in the file, since garita keeps the file's sha256 in its receipt (§6). The file is written outside the checkout, and a reader refuses one inside it (§1). |
 | 2026-11-28 | garita confirmed `head_sha` and the writer rules. An `approvals` entry is open to other keys, so a new optional key stays additive, and the rule for moving to `schema` 2 is stated (§2). |
+| 2026-11-28 | urzua confirmed its reader and writer as described, and that it needs no closed `type` set and no record of dismissed reviews, so both questions are closed. The trust section says the file proves authorship, not who decided (§6). |
 
 ## Non-goals
 
