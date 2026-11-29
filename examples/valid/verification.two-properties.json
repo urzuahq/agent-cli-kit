@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "target": {"paths": ["src/lock.rs", "src/queue.rs"]},
+  "tool": {"name": "model-checker", "version": "1.4.0"},
+  "properties": [
+    {
+      "id": "lock-excludes",
+      "statement": "No two holders own the lock at the same time.",
+      "argv": ["model-checker", "check", "proofs/lock.model"],
+      "model": "The lock state machine in src/lock.rs with two holders.",
+      "bounds": "At most two holders and eight steps.",
+      "assumptions": ["The clock never goes backwards."],
+      "broken_variants": [
+        {
+          "description": "Grant the lock without checking the owner.",
+          "patch": "proofs/variants/grant-without-check.patch",
+          "argv": ["model-checker", "check", "proofs/lock.model"],
+          "result": "fail"
+        }
+      ]
+    },
+    {
+      "id": "queue-keeps-order",
+      "statement": "Items leave the queue in the order they entered it.",
+      "argv": ["property-runner", "--suite", "queue-order"],
+      "model": "The queue in src/queue.rs under random sequences of pushes and pops.",
+      "bounds": "Sequences of up to 64 operations, 10000 cases.",
+      "assumptions": ["Items are distinct.", "No operation fails for lack of memory."],
+      "broken_variants": [
+        {
+          "description": "Pop from the back instead of the front.",
+          "patch": "proofs/variants/pop-back.patch",
+          "argv": ["property-runner", "--suite", "queue-order"],
+          "result": "fail"
+        },
+        {
+          "description": "Drop the oldest item when the queue is full.",
+          "patch": null,
+          "argv": ["property-runner", "--suite", "queue-order", "--variant", "drop-oldest"],
+          "result": "fail"
+        }
+      ]
+    }
+  ],
+  "synced_at": "1111111111111111111111111111111111111111"
+}
