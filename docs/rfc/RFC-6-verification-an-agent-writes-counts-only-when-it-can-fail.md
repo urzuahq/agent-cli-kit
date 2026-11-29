@@ -137,8 +137,10 @@ commit after the one `synced_at` names, so listing it would make every record st
 the record is judged by §6 instead.
 
 Each entry of `target.paths` is a literal path to a file or a directory, never a glob, and must
-exist at HEAD. An empty `paths`, or an entry that names nothing, is a finding, never a current
-record; JSON Schema cannot say either, so the checking tool enforces both.
+exist at HEAD. No entry is the record itself or a directory that contains it, so the record lives
+apart from the code and harness it describes. An empty `paths`, an entry that names nothing, and
+an entry that is or contains the record are findings, never a current record; JSON Schema cannot
+say any of them, so the checking tool enforces them.
 
 Staleness is computed from git, never trusted from prose. A record is current only when all of
 these hold, and stale otherwise:
@@ -230,7 +232,7 @@ where it should before trusting it where it passes.
 |---|---|
 | 2026-11-29 | Draft. The record was drafted after the maintainer chose "start the first batch" on decision 296 on the org's status page. |
 | 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
-| 2026-11-29 | After review: the record is not among its own target paths, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
+| 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
 
 ## Non-goals
 
