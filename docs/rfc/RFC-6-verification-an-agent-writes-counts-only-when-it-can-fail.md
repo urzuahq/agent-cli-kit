@@ -149,8 +149,9 @@ these hold, and stale otherwise:
    about this code.
 3. `git --literal-pathspecs diff --quiet <synced_at> HEAD -- <paths>` exits 0. Exit 1 means a target
    path changed. Any other exit means the tool could not tell, and the record is stale.
-4. On a run over a working tree, `git --literal-pathspecs diff --quiet HEAD -- <paths>` exits 0 as
-   well, so an uncommitted edit to a target path is seen.
+4. On a run over a working tree,
+   `git --literal-pathspecs status --porcelain --untracked-files=all -- <paths>` prints nothing, so
+   an uncommitted edit, a staged change or an untracked new file under a target path is seen.
 
 `synced_at` is the writer's claim that the proof ran and passed at that commit. A tool that can run
 the properties re-runs them, and their broken variants, rather than trusting it. Moving
@@ -229,7 +230,7 @@ where it should before trusting it where it passes.
 |---|---|
 | 2026-11-29 | Draft. The record was drafted after the maintainer chose "start the first batch" on decision 296 on the org's status page. |
 | 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
-| 2026-11-29 | After review: the record is not among its own target paths, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted edits (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
+| 2026-11-29 | After review: the record is not among its own target paths, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
 
 ## Non-goals
 
