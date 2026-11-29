@@ -4,8 +4,8 @@ The agent CLI contract for the `urzuahq` tools: what a command line tool prints 
 an agent, or a control plane such as `garita`, can read it without a per-tool parser. This
 repository holds the contract record, JSON Schemas, example reports, and a CI check that the
 examples validate. The record is
-[RFC-1](docs/rfc/RFC-1-the-agent-cli-contract.md). The released contract is version 1.0. Version
-1.1 is a release candidate. It adds the run profile of
+[RFC-1](docs/rfc/RFC-1-the-agent-cli-contract.md). The released contract is version 1.1, which
+adds to 1.0 the run profile of
 [RFC-3](docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md) and the rules of
 [RFC-4](docs/rfc/RFC-4-structured-in-and-out.md): everything that goes into a tool or comes out of
 it is structured and declared.
@@ -27,16 +27,16 @@ writes from the forge's API, which [RFC-5](docs/rfc/RFC-5-the-approvals-file.md)
 Validate the tool's own output against the schemas, in the tool's own tests: `report.schema.json`
 for a base report, `gate-report.schema.json` for a gate report, `run-report.schema.json` for a run
 report, `describe.schema.json` for `describe`. A tool that reads the approvals file is checked
-against `approvals.schema.json`, a draft. [`examples/`](examples) shows what passes and what does
-not.
+against `approvals.schema.json`, a draft on `main` that no release carries yet.
+[`examples/`](examples) shows what passes and what does not.
 
 Vendor the schemas from a release tag. Tests then run against the local copy and need no network.
-The current release is `v1.0.0`.
+The current release is `v1.1.0`.
 
 ```sh
 (
   set -eu
-  tag=v1.0.0
+  tag=v1.1.0
   dest=tests/contract
   tmp="$(mktemp -d)"
   git clone --quiet --depth 1 --branch "$tag" https://github.com/urzuahq/agent-cli-kit "$tmp"
