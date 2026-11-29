@@ -211,8 +211,8 @@ How the tool finds the records, and which ones it runs, is the tool's own design
 
 Cursor's public `create-formal-verification-skill` generates a project-local formal-verification
 skill. It advises choosing the strongest target in the repository, a promise the code makes where a
-break harms users and tests rarely reach the case that breaks it, and not the target that is
-easiest to verify. §1 takes that rule. Recording the model, bounds and assumptions, the broken variant, the
+break harms users and tests rarely reach the case that breaks it, and not the target that is easiest
+to verify. §1 takes that rule. Recording the model, bounds and assumptions, the broken variant, the
 sync commit and the rule against weakening are this record's own.
 
 Model checkers run vacuity checks, which confirm that a property is not trivially true. The broken
