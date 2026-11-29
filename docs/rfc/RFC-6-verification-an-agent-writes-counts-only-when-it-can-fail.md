@@ -154,6 +154,8 @@ these hold, and stale otherwise:
 4. On a run over a working tree,
    `git --literal-pathspecs status --porcelain --untracked-files=all -- <paths>` prints nothing, so
    an uncommitted edit, a staged change or an untracked new file under a target path is seen.
+   Files git ignores do not count: they are never committed, so no sync commit can vouch for them,
+   and a property must not depend on one.
 
 `synced_at` is the writer's claim that the proof ran and passed at that commit. A tool that can run
 the properties re-runs them, and their broken variants, rather than trusting it. Moving
@@ -237,7 +239,7 @@ where it should before trusting it where it passes.
 |---|---|
 | 2026-11-29 | Draft. The record was drafted after the maintainer chose "start the first batch" on decision 296 on the org's status page. |
 | 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
-| 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes, and a check needs the history back to `synced_at` (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
+| 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes but not ignored files, and a check needs the history back to `synced_at` (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
 
 ## Non-goals
 
