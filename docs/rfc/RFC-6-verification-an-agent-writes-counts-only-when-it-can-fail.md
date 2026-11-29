@@ -159,7 +159,12 @@ these hold, and stale otherwise:
 the properties re-runs them, and their broken variants, rather than trusting it. Moving
 `synced_at` without a run is a change to the record, and §6 puts that in front of a person.
 Re-running the proof, and moving `synced_at` to the commit it ran at, is the only way to make a
-stale record current.
+stale record current. Because moving `synced_at` is a change to the record, every such move needs
+a person's seat under §6; that is intended, since the move is the claim that the proof still holds.
+
+The checks need the history between `synced_at` and HEAD. A shallow clone that lacks `synced_at`
+makes rules 2 and 3 exit 128, so the record reads as stale: safe, but every record would then be
+flagged. A CI job that checks records fetches enough history to reach `synced_at`.
 
 ### 5. What a pass claims
 
@@ -232,7 +237,7 @@ where it should before trusting it where it passes.
 |---|---|
 | 2026-11-29 | Draft. The record was drafted after the maintainer chose "start the first batch" on decision 296 on the org's status page. |
 | 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
-| 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
+| 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes, and a check needs the history back to `synced_at` (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
 
 ## Non-goals
 
