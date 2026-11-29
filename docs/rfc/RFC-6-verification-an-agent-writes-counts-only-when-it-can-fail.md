@@ -98,8 +98,9 @@ JSON Schema, with the keywords the kit allows, cannot require that `argv` is non
 a rule the checking tool enforces, as it is for the variants in §3.
 
 The top level allows other keys: the schema sets no `additionalProperties` there, the same choice
-RFC-5 makes. A property and a broken variant allow other keys too, so a new optional key stays
-additive. A reader ignores a key it does not know.
+RFC-5 makes. `target`, `tool`, a property and a broken variant allow other keys too, so a new
+optional key stays additive. A reader ignores a key it does not know. Each property's `id` is
+unique within the record, a rule the checking tool enforces.
 
 **The version.** A change that only adds optional keys keeps `"schema": 1`. A change that removes
 or redefines a key, or adds a required one, moves `schema` to 2. A reader refuses a `schema` it
@@ -119,7 +120,8 @@ variant has four keys, all required.
 
 `result` is always `"fail"`. A property that passes on its own broken variant does not count, so
 the record has no place to write that outcome. A tool that runs the variant and finds a pass
-reports it (§7).
+reports it (§7). A tool applies a variant's `patch` with `git apply` to a clean copy of the
+repository at HEAD, runs the variant's `argv` there, and discards the copy.
 
 JSON Schema here cannot require "at least one" variant, because the kit's keyword list has no
 `minItems`. So an empty `broken_variants` is valid to the schema and is a rule the checking tool
@@ -128,15 +130,31 @@ enforces: a property with no variant does not count.
 ### 4. The sync commit
 
 `synced_at` is the commit at which every property was last run and passed against the target. A
-change to a target path after that commit makes the record stale until it is re-run. A proof
-that changes is a changed verification, so `target.paths` lists the harness, the record and each
-variant's patch as well as the code under proof.
+change to a target path after that commit makes the record stale until it is re-run. A proof that
+changes is a changed verification, so `target.paths` lists the harness and each variant's patch as
+well as the code under proof. It does not list the record itself: the record must change in a
+commit after the one `synced_at` names, so listing it would make every record stale. A change to
+the record is judged by §6 instead.
 
-Staleness is computed from git, never trusted from prose. A tool runs, for example,
-`git diff --quiet <synced_at>..HEAD -- <paths>`: a nonzero exit means a target path changed since
-the proof last matched. A record whose `synced_at` is null has never fully passed, and counts as
-stale. A `synced_at` that is not a commit of the repository is stale too.
+Each entry of `target.paths` is a literal path to a file or a directory, never a glob, and must
+exist at HEAD. An empty `paths`, or an entry that names nothing, is a finding, never a current
+record; JSON Schema cannot say either, so the checking tool enforces both.
 
+Staleness is computed from git, never trusted from prose. A record is current only when all of
+these hold, and stale otherwise:
+
+1. `synced_at` is not null. A null `synced_at` means the properties have never all passed.
+2. `git merge-base --is-ancestor <synced_at> HEAD` exits 0. A commit that is not in the history of
+   HEAD, such as one a squash or a rebase left behind, or one that does not exist, says nothing
+   about this code.
+3. `git --literal-pathspecs diff --quiet <synced_at> HEAD -- <paths>` exits 0. Exit 1 means a target
+   path changed. Any other exit means the tool could not tell, and the record is stale.
+4. On a run over a working tree, `git --literal-pathspecs diff --quiet HEAD -- <paths>` exits 0 as
+   well, so an uncommitted edit to a target path is seen.
+
+`synced_at` is the writer's claim that the proof ran and passed at that commit. A tool that can run
+the properties re-runs them, and their broken variants, rather than trusting it. Moving
+`synced_at` without a run is a change to the record, and §6 puts that in front of a person.
 Re-running the proof, and moving `synced_at` to the commit it ran at, is the only way to make a
 stale record current.
 
@@ -151,8 +169,10 @@ says "verified" or "proved" alone leaves a reader to guess how far the claim goe
 
 ### 6. Never weakened to pass
 
-Changing a property's statement, a bound or an assumption, or removing a broken variant, changes
-what is verified. It needs a person. It is never made in the same change that makes a failing proof
+Any change to a verification record, its harness or a variant's patch changes what is verified
+or what is claimed about it. That includes a property's statement, `argv`, `model`, bounds and
+assumptions, the target's paths, a broken variant's `patch` and `argv`, removing a variant, and
+moving `synced_at`. Each needs a person. None is made in the same change that makes a failing proof
 pass.
 
 The way to get a person is to put the verification records and the harnesses on a path the repo's
@@ -161,7 +181,7 @@ as any change of that class does. This record does not say how many seats; that 
 policy.
 
 The convention for the agent is plain: when a proof fails, fix the code, or stop and ask. Do not
-edit the property, a bound, an assumption or a variant to turn the proof green.
+edit the record, the harness or a variant to turn the proof green.
 
 ### 7. Tool output
 
@@ -179,10 +199,11 @@ How the tool finds the records, and which ones it runs, is the tool's own design
 
 ## Prior art
 
-A publicly available agent skill generates a project-local formal-verification skill. It puts the
-choice of target first and records the scope of each proof. This record takes both: §1 puts the
-target first and §2 records each property's model, bounds and assumptions. To those it adds the
-broken variant, the sync commit and the rule against weakening.
+A publicly available agent skill generates a project-local formal-verification skill. It advises
+choosing the strongest target in the repository, a promise the code makes where a break harms
+users and tests rarely reach the case that breaks it, and not the target that is easiest to
+verify. §1 takes that rule. Recording the model, bounds and assumptions, the broken variant, the
+sync commit and the rule against weakening are this record's own.
 
 Model checkers run vacuity checks, which confirm that a property is not trivially true. The broken
 variant is the same idea made explicit and run by the agent's own tool: show the property fails
@@ -208,6 +229,7 @@ where it should before trusting it where it passes.
 |---|---|
 | 2026-11-29 | Draft. The record was drafted after the maintainer chose "start the first batch" on decision 296 on the org's status page. |
 | 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
+| 2026-11-29 | After review: the record is not among its own target paths, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted edits (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
 
 ## Non-goals
 
@@ -220,5 +242,4 @@ where it should before trusting it where it passes.
 ## References
 
 - RFC-1, the agent CLI contract, §2 (the gate profile) and §4 (releases and draft schemas)
-- RFC-4, structured in and out: a tool declares its inputs
 - RFC-5, the approvals file: the model for a draft schema the kit owns
