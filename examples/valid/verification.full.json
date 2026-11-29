@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "target": {"paths": ["src/lock.rs"]},
+  "target": {"paths": ["src/lock.rs", "proofs/lock.model", "proofs/verification.json", "proofs/variants/grant-without-check.patch"]},
   "tool": {"name": "model-checker", "version": "1.4.0"},
   "properties": [
     {

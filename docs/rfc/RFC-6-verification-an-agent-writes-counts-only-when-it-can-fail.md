@@ -128,7 +128,9 @@ enforces: a property with no variant does not count.
 ### 4. The sync commit
 
 `synced_at` is the commit at which every property was last run and passed against the target. A
-change to a target path after that commit makes the record stale until it is re-run.
+change to a target path after that commit makes the record stale until it is re-run. A proof
+that changes is a changed verification, so `target.paths` lists the harness, the record and each
+variant's patch as well as the code under proof.
 
 Staleness is computed from git, never trusted from prose. A tool runs, for example,
 `git diff --quiet <synced_at>..HEAD -- <paths>`: a nonzero exit means a target path changed since
@@ -179,8 +181,8 @@ How the tool finds the records, and which ones it runs, is the tool's own design
 
 A publicly available agent skill generates a project-local formal-verification skill. It puts the
 choice of target first and records the scope of each proof. This record takes both: §1 puts the
-target first and §2 records each property's model, bounds and assumptions. It adds what that skill
-does not set out: the broken variant, the sync commit and the rule against weakening.
+target first and §2 records each property's model, bounds and assumptions. To those it adds the
+broken variant, the sync commit and the rule against weakening.
 
 Model checkers run vacuity checks, which confirm that a property is not trivially true. The broken
 variant is the same idea made explicit and run by the agent's own tool: show the property fails
@@ -205,6 +207,7 @@ where it should before trusting it where it passes.
 | Date | Change |
 |---|---|
 | 2026-11-29 | Draft. The record was drafted after the maintainer chose "start the first batch" on decision 296 on the org's status page. |
+| 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
 
 ## Non-goals
 
