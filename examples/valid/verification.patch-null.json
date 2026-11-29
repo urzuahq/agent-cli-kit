@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "target": {"paths": ["src/lock.rs"]},
+  "tool": {"name": "model-checker", "version": null},
+  "properties": [
+    {
+      "id": "lock-excludes",
+      "statement": "No two holders own the lock at the same time.",
+      "argv": ["model-checker", "check", "proofs/lock.model"],
+      "model": "The lock state machine in src/lock.rs with two holders.",
+      "bounds": "At most two holders and eight steps.",
+      "assumptions": [],
+      "broken_variants": [
+        {
+          "description": "The harness builds the lock without its owner check.",
+          "patch": null,
+          "argv": ["model-checker", "check", "proofs/lock.model", "--variant", "no-owner-check"],
+          "result": "fail"
+        }
+      ]
+    }
+  ],
+  "synced_at": "1111111111111111111111111111111111111111"
+}
