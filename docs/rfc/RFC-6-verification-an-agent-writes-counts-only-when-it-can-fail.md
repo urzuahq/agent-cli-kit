@@ -209,10 +209,10 @@ How the tool finds the records, and which ones it runs, is the tool's own design
 
 ## Prior art
 
-A publicly available agent skill generates a project-local formal-verification skill. It advises
-choosing the strongest target in the repository, a promise the code makes where a break harms
-users and tests rarely reach the case that breaks it, and not the target that is easiest to
-verify. §1 takes that rule. Recording the model, bounds and assumptions, the broken variant, the
+Cursor's public `create-formal-verification-skill` generates a project-local formal-verification
+skill. It advises choosing the strongest target in the repository, a promise the code makes where a
+break harms users and tests rarely reach the case that breaks it, and not the target that is
+easiest to verify. §1 takes that rule. Recording the model, bounds and assumptions, the broken variant, the
 sync commit and the rule against weakening are this record's own.
 
 Model checkers run vacuity checks, which confirm that a property is not trivially true. The broken
@@ -240,6 +240,7 @@ where it should before trusting it where it passes.
 | 2026-11-29 | Draft. The record was drafted after the maintainer chose "start the first batch" on decision 296 on the org's status page. |
 | 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
 | 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes but not ignored files, and a check needs the history back to `synced_at` (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
+| 2026-11-29 | The prior art is named, after the maintainer chose "name public sources and tools" on decision 304 on the org's status page. |
 
 ## Non-goals
 
@@ -253,3 +254,5 @@ where it should before trusting it where it passes.
 
 - RFC-1, the agent CLI contract, §2 (the gate profile) and §4 (releases and draft schemas)
 - RFC-5, the approvals file: the model for a draft schema the kit owns
+- Cursor, `create-formal-verification-skill`:
+  https://www.skills.sh/cursor/plugins/create-formal-verification-skill
