@@ -34,8 +34,9 @@ record_types:
     narrative_fields: [Blocked-on]
     statuses:
       values: [Planned, InProgress, Done, WontDo]
-      initial: [Planned]
-      progress: [InProgress]
+      initial: [Planned, Done]
+      progress: [InProgress, Done]
+      implementable: [Planned, InProgress, Done]
       success: [Done]
       failure: [WontDo]
       transitions:
@@ -69,7 +70,11 @@ record_types:
         - {name: What}
         - {name: Why}
         - {name: Done means}
+      exempt_statuses: [WontDo]
 rules:
+  pointer.resolution: error
+  section.duplicate: error
+  section.order: error
   header.required-fields: error
   status.undeclared-value: error
   status.transition-allowed: error
