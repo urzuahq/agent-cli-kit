@@ -97,10 +97,10 @@ A property has seven keys, all required.
 JSON Schema, with the keywords the kit allows, cannot require that `argv` is non-empty, so that is
 a rule the checking tool enforces, as it is for the variants in §3.
 
-The top level allows other keys: the schema sets no `additionalProperties` there, the same choice
-RFC-5 makes. `target`, `tool`, a property and a broken variant allow other keys too, so a new
-optional key stays additive. A reader ignores a key it does not know. Each property's `id` is
-unique within the record, a rule the checking tool enforces.
+The top level allows other keys: the schema sets no `additionalProperties` there. `target`,
+`tool`, a property and a broken variant allow other keys too, so a new optional key stays
+additive. A reader ignores a key it does not know. Each property's `id` is unique within the
+record, a rule the checking tool enforces.
 
 **The version.** A change that only adds optional keys keeps `"schema": 1`. A change that removes
 or redefines a key, or adds a required one, moves `schema` to 2. A reader refuses a `schema` it
@@ -253,6 +253,5 @@ where it should before trusting it where it passes.
 ## References
 
 - RFC-1, the agent CLI contract, §2 (the gate profile) and §4 (releases and draft schemas)
-- RFC-5, the approvals file: the model for a draft schema the kit owns
 - Cursor, `create-formal-verification-skill`:
   https://www.skills.sh/cursor/plugins/create-formal-verification-skill
