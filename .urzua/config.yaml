@@ -23,7 +23,58 @@ record_types:
         - {name: Summary}
         - {name: Motivation}
         - {name: Proposal}
+  milestone:
+    dir: docs/milestones
+    exclude_files: ["README.md"]
+    required_fields: [Stable-Id, Status, Date, Author]
+    header_shape: yaml-frontmatter
+    prefix: MILE
+    known_fields: [Implements, Depends-on, Blocks, Blocked-on]
+    pointer_fields: [Implements, Depends-on, Blocks]
+    narrative_fields: [Blocked-on]
+    statuses:
+      values: [Planned, InProgress, Done, WontDo]
+      initial: [Planned, Done]
+      progress: [InProgress, Done]
+      implementable: [Planned, InProgress, Done]
+      success: [Done]
+      failure: [WontDo]
+      transitions:
+        Planned: [InProgress, Done, WontDo]
+        InProgress: [Planned, Done, WontDo]
+        Done: [Planned, InProgress]
+      delivery:
+        delivered_tiers: [Implemented, Verified]
+        unevidenced_tiers: [Not started]
+        not_done: [Planned, InProgress]
+        set_status: Done
+        items:
+          section: Done means
+          clause_separator: " \u2014 "
+          evidence_marker: "evidence:"
+          waiver_marker: "waived:"
+          partial_status: InProgress
+          resolving_tiers: [Specified, Implemented, Verified]
+          waiver_categories:
+            - {name: not-applicable}
+            - {name: process-outcome}
+          pending:
+            - {pattern: "^Replace this item"}
+            - {pattern: "^Add one item per criterion"}
+    sections:
+      from: headings
+      depth: 2
+      unique_headings: true
+      order: {from: template}
+      required:
+        - {name: What}
+        - {name: Why}
+        - {name: Done means}
+      exempt_statuses: [WontDo]
 rules:
+  pointer.resolution: error
+  section.duplicate: error
+  section.order: error
   header.required-fields: error
   status.undeclared-value: error
   status.transition-allowed: error
