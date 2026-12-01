@@ -1,6 +1,0 @@
-{
-  "schema": 2,
-  "pr_author": "alice",
-  "head_sha": "1111111111111111111111111111111111111111",
-  "approvers": ["bob"]
-}

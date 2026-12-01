@@ -24,8 +24,8 @@ A property is never weakened to pass.
 This RFC defines that convention and a draft schema, `schemas/verification.schema.json`, for the
 file that records it. The kit sets the rule and the shape of the record. Tools enforce the rule.
 
-The schema is a draft. Like the receipt and the approvals file, it is outside the release promise
-of RFC-1 §4 and may change in any release until the word `draft` leaves its title.
+The schema is a draft. Like the receipt, it is outside the release promise of RFC-1 §4 and may
+change in any release until the word `draft` leaves its title.
 
 The decision that the kit writes the org convention for any verification an agent writes was put
 to the maintainer on the org's status page (decision 296). They answered "start the first batch"

@@ -1,6 +1,6 @@
 ---
 Stable-Id: 01M8RCV87THHS3P34068SHXTKD
-Status: Planned
+Status: WontDo
 Date: 2026-12-01
 Author: beauwilliams
 Blocked-on: a writer test of the `last_pusher` source, which urzua's writer owns

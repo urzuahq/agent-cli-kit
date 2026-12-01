@@ -1,12 +1,15 @@
 ---
 Stable-Id: 01M8J4W3YBY3QPT1WHAEV1965A
-Status: Draft
+Status: Rejected
 Date: 2026-11-28
 Author: beauwilliams
 ---
 # 5 — The approvals file
 
 ## Summary
+
+Rejected on 2026-12-01. garita reads the approvals GitHub computes, so no tool reads this file,
+and its draft schema and examples are removed. The rest of this record is kept as written.
 
 A CI workflow can ask the forge who opened a pull request, who pushed its head commit and who
 approved it. A tool that judges the change does not call the forge itself: what it judges arrives
@@ -241,6 +244,7 @@ with `login` and `id`; open question 2 lists what is still untested.
 | 2026-11-28 | urzua confirmed its reader and writer as described, and that it needs no closed `type` set and no record of dismissed reviews, so both questions are closed. The trust section says the file proves authorship, not who decided (§6). |
 | 2026-11-28 | urzua named the source of `last_pusher` (§7) and confirmed the writer rules. `approvals` stays approvals only, against urzua's request to keep other reviews with their state; the reason and the additive way to add them are in §2. |
 | 2026-11-28 | After review: only an entry on `head_sha` is a seat (§2, §4); urzua's reader accepts a file without `pr_author` or `head_sha`; the pusher entry is matched on `after` whatever its activity type, across pages, from the head repository (§7). |
+| 2026-12-01 | Rejected (decision 702 on the org's status page). The maintainer said in the org's central thread: "in terms of the plan, I think everything looks good ... the approvals file get rid of it project [reject] it. Yeah, I'm happy with the direction of everything." garita reads the approvals GitHub computes (decisions 643 and 784). `schemas/approvals.schema.json` and its examples are removed; MILE-3 records it. |
 
 ## Non-goals
 
