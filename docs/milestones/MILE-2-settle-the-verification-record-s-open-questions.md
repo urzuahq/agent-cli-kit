@@ -16,8 +16,8 @@ many broken variants a property needs, whether a stale record warns or blocks, a
 
 ## Why
 
-RFC-6 merged as a Draft with these questions open. garita enforces the record, and the first
-proof pilot needs settled answers to write records a tool can find and judge.
+RFC-6 merged as a Draft with these questions open. garita enforces the record (RFC-6, Non-goals),
+and it needs settled answers before it can find a record and judge it.
 
 ## Done means
 
