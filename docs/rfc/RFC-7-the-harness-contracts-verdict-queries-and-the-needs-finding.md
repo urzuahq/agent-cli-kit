@@ -152,7 +152,8 @@ above, tested by the reader, not by the schema.
   configuration, never from the repository, or null when there is none.
 - `paths` holds repository-relative paths. In a `judge` query each entry carries `content`, the
   standard base64 (RFC 4648 §4) of the full file the write would leave; for an edit, the harness
-  applies the edit first. In a `policy` query no entry carries `content`.
+  applies the edit first. In a `policy` query no entry carries `content`, and a judge answers one
+  that does `not-run` (a reader rule: the schema does not check it).
 - **Strict in.** A path given twice, or a key the judge does not accept, is `not-run`. A request
   may carry a judge's own keys, such as garita's repository pins (`git_dir`, `work_tree`,
   `root_id`); a judge that does not define one refuses the request, so no pin is silently dropped.
@@ -255,8 +256,9 @@ stays allowed beside `blocking: true`, but its exit code follows this rule.
 
 - **Resolved at a commit the tool was given**, never from the head, the work tree or the proposed
   bytes, and `resolved_at` says which. A tool that read its configuration from the work tree has no
-  commit to name, so it prints the finding without `needs`. A judge refuses such a finding, as any
-  finding at `error`, which is garita RFC-13 §2's interim rule for urzua until it reads at a commit.
+  commit to name, so it prints the finding without `needs` and at `error`, whatever its usual
+  severity. A judge refuses it as any finding at `error`, which is garita RFC-13 §2's interim rule
+  for urzua until it reads at a commit.
 - **One finding names one group.** A change that needs two groups gives two findings, and both
   hold.
 - **A judge reads `needs` whatever the finding's severity**, and no severity filter drops it.
