@@ -56,6 +56,68 @@
           "policy"
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "blocking": {
+            "const": false
+          }
+        },
+        "required": [
+          "blocking",
+          "policy"
+        ]
+      },
+      "then": {
+        "properties": {
+          "policy": {
+            "properties": {
+              "paths": {
+                "items": {
+                  "properties": {
+                    "kind": {
+                      "const": "allow"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "policy": {
+            "properties": {
+              "paths": {
+                "items": {
+                  "properties": {
+                    "kind": {
+                      "const": "allow"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "paths"
+            ]
+          }
+        },
+        "required": [
+          "policy"
+        ]
+      },
+      "then": {
+        "properties": {
+          "blocking": {
+            "const": false
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -93,7 +155,10 @@
           "kind": {
             "const": "ask"
           }
-        }
+        },
+        "required": [
+          "kind"
+        ]
       },
       "then": {
         "required": [

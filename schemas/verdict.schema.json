@@ -8,6 +8,7 @@
     "schema",
     "kind",
     "bound",
+    "base",
     "person",
     "whom",
     "why",
@@ -25,6 +26,9 @@
       "items": {
         "$ref": "#/$defs/bound"
       }
+    },
+    "base": {
+      "$ref": "#/$defs/commit"
     },
     "person": {
       "type": [
@@ -59,7 +63,10 @@
           "kind": {
             "const": "allow"
           }
-        }
+        },
+        "required": [
+          "kind"
+        ]
       },
       "then": {
         "properties": {
@@ -81,7 +88,10 @@
           "kind": {
             "const": "ask"
           }
-        }
+        },
+        "required": [
+          "kind"
+        ]
       },
       "then": {
         "properties": {
@@ -100,7 +110,10 @@
           "kind": {
             "const": "refuse"
           }
-        }
+        },
+        "required": [
+          "kind"
+        ]
       },
       "then": {
         "properties": {

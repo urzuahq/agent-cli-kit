@@ -62,6 +62,7 @@ is the JSON.
     { "path": "docs/adr/ADR-4-x.md",
       "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }
   ],
+  "base": "5d41402abc4b2a76b9719d911017c592a3f0b2c1",
   "person": "alice",
   "whom": [ { "group": "deciders", "source": "urzua" } ],
   "why": [ { "rule": "urzua/diff.decider-required", "path": "docs/adr/ADR-4-x.md",
@@ -75,6 +76,7 @@ is the JSON.
 | `schema` | the integer 1 | The version of this object. |
 | `kind` | `allow`, `ask` or `refuse` | What the caller does. Ordered `allow` < `ask` < `refuse`. |
 | `bound` | list of `{path, sha256}` | What the verdict covers: each repository-relative path asked, with the sha256 (64 lowercase hex characters) of the full bytes the write would leave. The judge hashes the bytes it judged; it never copies a hash from the request. |
+| `base` | full commit id | The `base` the request named (§3), echoed. |
 | `person` | string or null | The forge login the request named, echoed. |
 | `whom` | list of `{group, source}` | Each group a member of which must answer an `ask`. `group` is the tool's group id, or null for any person attached to the session. `source` names the tool or policy that asked, so two tools' groups of the same name never merge. |
 | `why` | list of causes | What raised each `ask`. |
@@ -109,17 +111,20 @@ A reader treats the whole call as `refuse`, for every path asked, when any of th
 - `bound` (or `policy.paths`) not being exactly the paths asked, each once, or, for a judge, a
   `sha256` other than the one the reader computed itself from the bytes it sent;
 - `person` or `base` other than the one sent;
-- an `ask` with an empty `whom` or a null `person`; an `allow` with a non-empty `whom`, `why` or
-  `reasons`; a `refuse` with an empty `reasons`;
+- an `ask` with an empty `whom`, an empty `why`, a non-empty `reasons` or a null `person`; an
+  `allow` with a non-empty `whom`, `why` or `reasons`; a `refuse` with an empty `reasons` or a
+  non-empty `whom` or `why`. A policy entry's `ask` follows the same rules for `whom` and `person`;
 - a path's own `kind` stricter than the call's.
 
 Unknown keys are ignored (RFC-1 §1). An unknown `kind` is not: RFC-1 §4 says a reader does not
 guess a value it does not know, and for a verdict not guessing is refusing. This extends RFC-4 §5.1,
 which blocks a hook that cannot run its tool, to an answer the reader cannot read in full.
 
-The schemas check what JSON Schema can say with the keywords the kit allows. "Not empty" needs
-`minItems`, which is not on the list, and "exactly the paths asked" spans two documents, so both
-are reader rules above, tested by the reader, not by the schema.
+The schemas check what JSON Schema can say with the keywords the kit allows: the empty lists each
+`kind` requires, `blocking` agreeing with `kind` and with the policy entries, and the shapes of
+commits, hashes and base64. "Not empty" needs `minItems`, which is not on the list, "each once"
+needs `uniqueItems`, and "exactly the paths asked" spans two documents, so those are reader rules
+above, tested by the reader, not by the schema.
 
 ### 3. The query
 
@@ -190,9 +195,10 @@ keep its flags beside it.
 - `reason` is the judge's own stable word, opaque to the reader. garita's `class`, `source` and
   `matched_by` stay garita's own keys on the entry.
 - `blocking` is true, and the exit code 1, exactly when any entry is not `allow`.
-- **A policy answer covers the path, for any content, at `base`.** It judges no bytes. A harness
-  that gets `ask` binds the person's answer to the path and the sha256 of the bytes it then
-  writes. With no bytes to hash, `ask` is `refuse`.
+- **A policy answer covers the path, for any content, at `base`.** It judges no bytes. A policy
+  `ask` is actionable only when the harness holds the bytes it will write: it puts the question to
+  `person`, binds a yes to the path and the sha256 of those bytes, and checks them after the write
+  as for `allow` (§8). With no bytes to hash, or a null `person`, a policy `ask` is `refuse`.
 
 The per-path word is `kind`, where garita's RFC-12 says `mode`, so a reader has one list of words
 and one rule for it at both levels.
@@ -248,8 +254,9 @@ stays allowed beside `blocking: true`, but its exit code follows this rule.
 | `resolved_at` | full commit id | The commit whose authority table gave `logins`. |
 
 - **Resolved at a commit the tool was given**, never from the head, the work tree or the proposed
-  bytes, and `resolved_at` says which. A tool that read the work tree's configuration prints no
-  `needs` finding in a judge's run; it prints `not-run` (`error_kinds: ["config"]`).
+  bytes, and `resolved_at` says which. A tool that read its configuration from the work tree has no
+  commit to name, so it prints the finding without `needs`. A judge refuses such a finding, as any
+  finding at `error`, which is garita RFC-13 §2's interim rule for urzua until it reads at a commit.
 - **One finding names one group.** A change that needs two groups gives two findings, and both
   hold.
 - **A judge reads `needs` whatever the finding's severity**, and no severity filter drops it.
@@ -316,7 +323,11 @@ the sha256 of each path's proposed bytes itself before every call.
 - **Reserved names.** `verdict` and `policy` on a report, `needs` on a finding. No example in the
   kit uses them otherwise.
 - **The keyword list holds.** The five schemas use only keywords `scripts/check_keywords.py`
-  allows. A null `group` is `"type": ["string", "null"]`, never a null inside an `enum`.
+  allows, and no boolean subschema. One construct is new to the kit's schemas: `const` with an
+  empty array (`"const": []`), which says a list is empty where `maxItems` is not on the list. It
+  uses a listed keyword with a JSON value, which RFC-1 §4's readers already handle, and is named
+  here so a consumer is told. A null `group` is `"type": ["string", "null"]`, never a null inside
+  an `enum`.
 - **Versioning.** Each object carries `"schema": 1`. An optional key may be added under 1 only when
   a reader that ignores it ends at least as strict as one that reads it: **an addition never
   weakens an `allow`.** A new `kind` would keep 1, since every reader refuses a `kind` it does not
@@ -340,8 +351,9 @@ the sha256 of each path's proposed bytes itself before every call.
 
 - **garita.** `judge.verdict` becomes the top-level `verdict` object, `judge.bound` its `bound`,
   and RFC-12's per-path `mode` becomes `kind`; it may keep its own `policy` and `judge` keys while
-  it migrates. It reads the §3 document on stdin, beside its flags, and exits 1 for `ask` and
-  `refuse`.
+  it migrates. A cause gains `message`, and its `rule` takes the `<source>/` prefix; `check` stays
+  as garita's own key. The verdict and the policy report echo `base` and `person`. It reads the §3
+  document on stdin, beside its flags, and exits 1 for `ask` and `refuse`.
 - **urzua.** Its `diff.decider-required` finding carries `needs` in place of top-level `group` and
   `logins`, with `resolved_at`.
 - **The harness.** It reads only the verdict, and follows §8.
@@ -392,6 +404,7 @@ Each has a default that fails closed.
 | Date | Change |
 |---|---|
 | 2026-12-02 | Draft, from a design council of three proposals and two blind scorings. Asked for by central for the org plan the maintainer approved on 2026-12-01, and planned as MILE-4. |
+| 2026-12-02 | After review: the verdict echoes `base`; the policy report's schema ties `blocking` to its entries; strict base64; every `if` requires `kind`; no boolean subschema, and `"const": []` named (§9); §2 lists every rule the schemas hold; when a policy `ask` is actionable (§4); garita's changes in full (§11); a needs finding from work-tree configuration follows garita RFC-13 §2's interim rule (§6). |
 
 ## Non-goals
 
