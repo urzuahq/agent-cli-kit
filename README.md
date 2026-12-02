@@ -20,14 +20,20 @@ it is structured and declared.
 
 A tool also answers `<tool> describe`, and a gate writes a receipt for each run. Both are in the
 RFC. A verification an agent writes follows the convention in
-[RFC-6](docs/rfc/RFC-6-verification-an-agent-writes-counts-only-when-it-can-fail.md).
+[RFC-6](docs/rfc/RFC-6-verification-an-agent-writes-counts-only-when-it-can-fail.md). What an agent
+harness and a judge exchange before a write (the verdict, the policy and judge queries, and the
+finding that says a change needs a group) is in
+[RFC-7](docs/rfc/RFC-7-the-harness-contracts-verdict-queries-and-the-needs-finding.md).
 
 ## How a tool conforms
 
 Validate the tool's own output against the schemas, in the tool's own tests: `report.schema.json`
 for a base report, `gate-report.schema.json` for a gate report, `run-report.schema.json` for a run
 report, `describe.schema.json` for `describe`. A tool that reads a verification record is checked
-against `verification.schema.json`, a draft on `main` that no release carries yet.
+against `verification.schema.json`. A judge's answers are checked against
+`policy-report.schema.json` and `judge-report.schema.json`, the document it reads against
+`query.schema.json`, and a finding that needs a group against `needs-finding.schema.json`. These
+are drafts on `main` that no release carries yet.
 [`examples/`](examples) shows what passes and what does not.
 
 Vendor the schemas from a release tag. Tests then run against the local copy and need no network.
@@ -74,8 +80,9 @@ To move to a newer release, run the vendoring commands again with the new tag an
 
 A release is a tag `v<major>.<minor>.<patch>`; `<major>.<minor>` is the `contract_version` a tool
 prints. A patch changes nothing a schema accepts, a minor adds optional keys or list values, and a
-major may break. The receipt schema and the verification-record schema
-(`verification.schema.json`) are drafts and may change in any release. The rules are in RFC-1 §4.
+major may break. The receipt schema, the verification-record schema
+(`verification.schema.json`) and RFC-7's five schemas are drafts and may change in any release.
+The rules are in RFC-1 §4.
 
 A consumer may read the schemas with its own code and stop on a JSON Schema keyword it does not
 know. The schemas use a fixed list of keywords, held in `scripts/check_keywords.py`, and the check

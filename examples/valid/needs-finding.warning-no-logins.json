@@ -1,0 +1,16 @@
+{
+  "rule": "diff.decider-required",
+  "severity": "warning",
+  "file": "docs/adr/ADR-4-x.md",
+  "message": "ADR-4 Status Draft to Accepted needs deciders",
+  "record": "ADR-4",
+  "field": "Status",
+  "from": "Draft",
+  "to": "Accepted",
+  "gate": "accept",
+  "needs": {
+    "group": "deciders",
+    "logins": [],
+    "resolved_at": "5d41402abc4b2a76b9719d911017c592a3f0b2c1"
+  }
+}
