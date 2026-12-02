@@ -1,10 +1,9 @@
-*                    @beauwilliams
-/README.md
-/Makefile
-/schemas/
-/examples/
-/scripts/
-/tests/
-/.github/            @beauwilliams
-/.garita/            @beauwilliams
-/docs/rfc/           @beauwilliams
+# Only protected paths have an owner: the gate's own configuration and the Accepted records.
+# Everything else merges once required checks, garita and an independent review pass.
+/.github/   @beauwilliams
+/.garita/   @beauwilliams
+/.orch/     @beauwilliams
+/.urzua/    @beauwilliams
+/docs/rfc/RFC-1-the-agent-cli-contract.md @beauwilliams
+/docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md @beauwilliams
+/docs/rfc/RFC-4-structured-in-and-out.md @beauwilliams

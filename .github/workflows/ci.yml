@@ -40,6 +40,9 @@ jobs:
         with:
           version: v0.4.15
           base-ref: ${{ github.base_ref }}
+          actors: "true"
+          pr-number: ${{ github.event.pull_request.number }}
+          github-token: ${{ github.token }}
 
   workflow-lint:
     runs-on: ubuntu-latest
