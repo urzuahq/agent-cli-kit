@@ -99,7 +99,9 @@ authority:
   decider_table: base
   waivable: never
   # Agents open pull requests as the urzuahq-agents App, so a gated change needs the maintainer's
-  # approval on its head commit. Draft and Planned stay open so agents can file records.
+  # approval on its head commit. Filing a Draft RFC or a Planned milestone is open; every other
+  # Status move, in or out, is gated. An accepted RFC is also listed by path here, in
+  # risk.protected and in CODEOWNERS, which scripts/check_accepted_protected.py enforces.
   evidence: [pr-author, pr-approver]
   deciders:
     maintainers: {logins: [beauwilliams]}
