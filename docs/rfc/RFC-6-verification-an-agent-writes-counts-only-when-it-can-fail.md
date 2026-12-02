@@ -74,10 +74,11 @@ The record is one structured JSON file beside the proof. The schema is
 
 **Name and location.** The kit fixes the name's suffix, not the whole name. A record is a file whose
 name ends `.verification.json`, such as `glob.verification.json`, anywhere in the repository. A
-directory can hold one record per harness. A tool finds every record with
-`git ls-files -- '*.verification.json'`, a literal suffix match, at HEAD, and on a run over a
-working tree it adds the working tree's own files. A file with that suffix that does not validate
-is a finding, never skipped.
+directory can hold one record per harness. A tool finds the records at a commit with
+`git ls-tree -r --name-only <commit>`, keeping the paths that end `.verification.json`. On a run
+over a working tree it also takes `git ls-files --cached --others --exclude-standard`, filtered the
+same way, and leaves out a path the working tree deletes. A file with that suffix that does not
+validate is a finding, never skipped.
 
 Five top-level keys are required.
 
@@ -104,12 +105,25 @@ A property has seven required keys and one optional one.
 
 A limit is `{name, value, unit}`: `name` is a non-blank string, `value` a non-negative integer and
 the optional `unit` a non-blank string saying what the value counts, such as
-`{"name": "glob-length", "value": 3, "unit": "characters"}`. `bounds` stays required prose, and `limits` adds the
-numbers to it. A tool compares the `limits` of a record at the merge base with those at HEAD,
-matching names exactly. It reports a limit whose value went down, or that was removed, as a
-narrowed bound, which is a change §6 already puts before a person. A rise is a widening and is not
-a finding. A `limits` that is absent, or a limit with no match at the other commit, gives nothing to
-compare. Adding `limits` keeps `"schema": 1`.
+`{"name": "glob-length", "value": 3, "unit": "characters"}`. `bounds` stays required prose, and
+`limits` adds the numbers to it.
+
+A limit is an upper bound: a maximum, or the size of a set the check enumerates, where a larger
+value covers more. A floor, a tolerance, or which members a set holds cannot be a limit; it stays
+in the prose `bounds`, which §6 puts before a person. Within one property, each `name` appears once;
+a duplicate is a finding the checking tool enforces, as for an empty `argv`.
+
+A tool compares limits between the merge base and HEAD, pairing each limit by the record's path, the
+property's `id` and the limit's `name`, matched exactly. It reports a narrowed bound when, for a
+limit at the merge base:
+
+- the paired limit at HEAD has a lower `value`;
+- it has no pair at HEAD, because the limit, the `limits` list, the property or the record is gone
+  or renamed;
+- the paired limit's `unit` differs, since the values cannot be compared.
+
+A rise is a widening and is not a finding, and a limit new at HEAD has nothing to compare with. A
+narrowed bound is a change §6 already puts before a person. Adding `limits` keeps `"schema": 1`.
 
 JSON Schema, with the keywords the kit allows, cannot require that `argv` is non-empty, so that is
 a rule the checking tool enforces, as it is for the variants in §3.
@@ -177,8 +191,8 @@ these hold, and stale otherwise:
    Files git ignores do not count: they are never committed, so no sync commit can vouch for them,
    and a property must not depend on one.
 
-A tool reports a stale record as a finding with the rule id `verification/stale`, or the tool's own
-prefixed form under RFC-3 §5. The kit fixes the finding and not whether it blocks: that is the
+A tool reports a stale record as a finding, with a rule id of its own. The kit fixes that a stale
+record is a finding, and not whether it blocks: that is the
 tool's decision under RFC-1 §2, set by its own policy, for example by risk class. The kit
 recommends blocking in CI when the change itself touches a target path of the record, and warning
 otherwise.
@@ -230,7 +244,7 @@ and adds no new report keys.
 - `examined` counts properties, under the unit name `properties`. A run that examined none says so
   with zero, which a reader must not take as a pass.
 - A narrowed bound (§2) is a finding too.
-- Rule ids are that tool's own, except that a stale record uses `verification/stale` (§4).
+- Rule ids are that tool's own. The kit does not name them.
 
 The tool finds records as §2 says. Which ones it runs is its own design.
 
@@ -258,7 +272,7 @@ None. The four questions this record first asked are answered in §2, §3 and §
 | 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
 | 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes but not ignored files, and a check needs the history back to `synced_at` (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
 | 2026-11-29 | The prior art is named, after the maintainer chose "name public sources and tools" on decision 304 on the org's status page. |
-| 2026-12-02 | The four open questions are answered, by the domain orchestrator under MILE-2: a record is a file named `*.verification.json`, anywhere in the repository (§2); a property states one claim, and a statement that joins independent claims is several properties (§3); a stale record is a finding, and whether it blocks is the tool's policy (§4); a property may carry optional `limits`, and a lowered or removed limit is a narrowed bound (§2). |
+| 2026-12-02 | The four open questions are answered, by the domain orchestrator under MILE-2: a record is a file named `*.verification.json`, anywhere in the repository (§2); a property states one claim, and a statement that joins independent claims is several properties (§3); a stale record is a finding, and whether it blocks is the tool's policy (§4); a property may carry optional `limits`, upper bounds paired by record, property and name, and a lowered or removed limit, or one whose unit changed, is a narrowed bound (§2). |
 
 ## Non-goals
 
