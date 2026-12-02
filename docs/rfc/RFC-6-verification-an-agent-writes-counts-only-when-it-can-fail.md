@@ -70,7 +70,14 @@ each property goes there too.
 ### 2. The verification record
 
 The record is one structured JSON file beside the proof. The schema is
-`schemas/verification.schema.json`. Its name and location are open question 1.
+`schemas/verification.schema.json`.
+
+**Name and location.** The kit fixes the name's suffix, not the whole name. A record is a file whose
+name ends `.verification.json`, such as `glob.verification.json`, anywhere in the repository. A
+directory can hold one record per harness. A tool finds every record with
+`git ls-files -- '*.verification.json'`, a literal suffix match, at HEAD, and on a run over a
+working tree it adds the working tree's own files. A file with that suffix that does not validate
+is a finding, never skipped.
 
 Five top-level keys are required.
 
@@ -82,7 +89,7 @@ Five top-level keys are required.
 | `properties` | list of properties | What is verified. |
 | `synced_at` | 40 lowercase hex characters, or null | The sync commit (§4). Null when the properties have never all passed. |
 
-A property has seven keys, all required.
+A property has seven required keys and two optional ones.
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -90,9 +97,19 @@ A property has seven keys, all required.
 | `statement` | non-blank string | The property in plain words. |
 | `argv` | list of non-blank strings | The exact command that checks the property. It must not be empty. |
 | `model` | non-blank string | What is modelled. |
-| `bounds` | non-blank string | The limits within which the property was checked. |
+| `bounds` | non-blank string | The limits within which the property was checked, in prose. |
+| `limits` | list of limits, optional | The same limits as numbers, so a tool can compare them (below). |
+| `unit` | non-blank string, optional | What each value in `limits` counts, such as `characters`. |
 | `assumptions` | list of non-blank strings | What the property takes as given. May be empty. |
 | `broken_variants` | list of broken variants | The deliberate mutations the property must fail on (§3). |
+
+A limit is `{name, value}`: `name` is a non-blank string and `value` a non-negative integer, such
+as `{"name": "glob-length", "value": 3}`. `bounds` stays required prose, and `limits` adds the
+numbers to it. A tool compares the `limits` of a record at the merge base with those at HEAD,
+matching names exactly. It reports a limit whose value went down, or that was removed, as a
+narrowed bound, which is a change §6 already puts before a person. A rise is a widening and is not
+a finding. A `limits` that is absent, or a limit with no match at the other commit, gives nothing to
+compare. Adding `limits` keeps `"schema": 1`.
 
 JSON Schema, with the keywords the kit allows, cannot require that `argv` is non-empty, so that is
 a rule the checking tool enforces, as it is for the variants in §3.
@@ -108,8 +125,11 @@ does not know.
 
 ### 3. The broken variant
 
-Each property names at least one deliberate mutation of the target that it must fail on. A broken
-variant has four keys, all required.
+Each property names at least one deliberate mutation of the target that it must fail on. A
+property states one claim. A statement that joins independent claims, such as two with "and", is
+several properties, each with its own `id` and its own variants. The writer splits them, and the
+reviewer under §6 judges whether a statement is one claim. The record does not count variants per
+branch of the proof. A broken variant has four keys, all required.
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -157,6 +177,12 @@ these hold, and stale otherwise:
    Files git ignores do not count: they are never committed, so no sync commit can vouch for them,
    and a property must not depend on one.
 
+A tool reports a stale record as a finding with the rule id `verification/stale`, or the tool's own
+prefixed form under RFC-3 §5. The kit fixes the finding and not whether it blocks: that is the
+tool's decision under RFC-1 §2, set by its own policy, for example by risk class. The kit
+recommends blocking in CI when the change itself touches a target path of the record, and warning
+otherwise.
+
 `synced_at` is the writer's claim that the proof ran and passed at that commit. A tool that can run
 the properties re-runs them, and their broken variants, rather than trusting it. Moving
 `synced_at` without a run is a change to the record, and §6 puts that in front of a person.
@@ -203,9 +229,10 @@ and adds no new report keys.
   findings too.
 - `examined` counts properties, under the unit name `properties`. A run that examined none says so
   with zero, which a reader must not take as a pass.
-- Rule ids are that tool's own. The kit does not name them.
+- A narrowed bound (§2) is a finding too.
+- Rule ids are that tool's own, except that a stale record uses `verification/stale` (§4).
 
-How the tool finds the records, and which ones it runs, is the tool's own design.
+The tool finds records as §2 says. Which ones it runs is its own design.
 
 ## Prior art
 
@@ -221,17 +248,7 @@ where it should before trusting it where it passes.
 
 ## Open questions
 
-1. **The record's name and location.** The proposal is `verification.json`, beside the harness it
-   describes. A repo with several harnesses would have one beside each. Should the kit fix that
-   name, so that a tool finds records without being told where they are?
-2. **How many broken variants a property needs.** The record requires at least one. Should a
-   property whose proof has several independent branches need one for each, and who decides what
-   counts as independent?
-3. **A stale record.** When the sync commit is far behind the code, should a tool warn or block?
-   A warning lets work continue on a proof that has drifted. A block makes every change to the
-   target wait for a re-run.
-4. **Structured bounds.** `bounds` is prose. Should it become structured, such as a name and a
-   number for each bound, so that a tool can see that a bound was widened or narrowed?
+None. The four questions this record first asked are answered in §2, §3 and §4 (see Revisions).
 
 ## Revisions
 
@@ -241,6 +258,7 @@ where it should before trusting it where it passes.
 | 2026-11-29 | Before review: the paths a record goes stale on include the harness, the record and the patches (§4); the prior art paragraph no longer says what the skill leaves out, which was not checked. |
 | 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes but not ignored files, and a check needs the history back to `synced_at` (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
 | 2026-11-29 | The prior art is named, after the maintainer chose "name public sources and tools" on decision 304 on the org's status page. |
+| 2026-12-02 | The four open questions are answered, by the domain orchestrator under MILE-2: a record is a file named `*.verification.json`, anywhere in the repository (§2); a property states one claim, and a statement that joins independent claims is several properties (§3); a stale record is a finding, and whether it blocks is the tool's policy (§4); a property may carry optional `limits`, and a lowered or removed limit is a narrowed bound (§2). |
 
 ## Non-goals
 
