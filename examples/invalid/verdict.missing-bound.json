@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "kind": "refuse",
+  "person": null,
+  "whom": [],
+  "why": [],
+  "reasons": [
+    {
+      "rule": "urzua/diff.decider-required",
+      "path": "docs/adr/ADR-4-x.md",
+      "message": "ADR-4 Status Draft to Accepted needs the group deciders, and no person is attached"
+    },
+    {
+      "rule": "garita/check-timeout",
+      "path": null,
+      "message": "records did not answer within 3 s"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "kind": "ask",
+  "bound": [
+    {
+      "path": "docs/adr/ADR-4-x.md",
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }
+  ],
+  "person": "alice",
+  "whom": [
+    {
+      "group": null,
+      "source": "policy"
+    }
+  ],
+  "why": [
+    {
+      "rule": "garita/ask",
+      "path": "docs/adr/ADR-4-x.md",
+      "message": "the path's policy asks any person attached"
+    }
+  ],
+  "reasons": []
+}

@@ -1,0 +1,10 @@
+{
+  "status": "not-run",
+  "next_action": "garita describe",
+  "next_action_reason": "the query document was not valid",
+  "next_action_inputs": [],
+  "error": "stdin is not a query document",
+  "error_kinds": [
+    "usage"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "status": "pass",
+  "blocking": true,
+  "examined": {
+    "paths": 2
+  },
+  "next_action": null,
+  "next_action_reason": null,
+  "next_action_inputs": [],
+  "findings": [
+    {
+      "rule": "urzua/diff.decider-required",
+      "severity": "error",
+      "check": "records",
+      "file": "docs/adr/ADR-4-x.md",
+      "message": "ADR-4 Status Draft to Accepted needs deciders",
+      "needs": {
+        "group": "deciders",
+        "logins": [
+          "alice",
+          "bob"
+        ],
+        "resolved_at": "5d41402abc4b2a76b9719d911017c592a3f0b2c1"
+      }
+    }
+  ],
+  "verdict": {
+    "schema": 1,
+    "kind": "refuse",
+    "bound": [
+      {
+        "path": "docs/adr/ADR-4-x.md",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      {
+        "path": "docs/guide.md",
+        "sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae"
+      }
+    ],
+    "person": null,
+    "whom": [],
+    "why": [],
+    "reasons": [
+      {
+        "rule": "urzua/diff.decider-required",
+        "path": "docs/adr/ADR-4-x.md",
+        "message": "ADR-4 Status Draft to Accepted needs the group deciders, and no person is attached"
+      },
+      {
+        "rule": "garita/check-timeout",
+        "path": null,
+        "message": "records did not answer within 3 s"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "records",
+      "status": "not-run"
+    }
+  ]
+}

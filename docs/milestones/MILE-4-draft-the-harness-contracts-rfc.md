@@ -4,6 +4,7 @@ Status: Planned
 Date: 2026-12-01
 Author: beauwilliams
 Blocked-on: —
+Implements: RFC-7
 ---
 # 4 — Draft the harness contracts RFC
 

@@ -1,0 +1,10 @@
+{
+  "status": "not-run",
+  "next_action": null,
+  "next_action_reason": null,
+  "next_action_inputs": [],
+  "error": "base is not a commit in the repository",
+  "error_kinds": [
+    "usage"
+  ]
+}
