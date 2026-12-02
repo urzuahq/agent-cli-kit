@@ -264,8 +264,8 @@ stays allowed beside `blocking: true`, but its exit code follows this rule.
 - **A judge reads `needs` whatever the finding's severity**, and no severity filter drops it.
   Whether it blocks the tool's own report stays the tool's decision (RFC-1 §2). In CI the forge
   counts approvals, so a tool that only reports who must decide does not make its own report block
-  on this finding alone. urzua's: it does not, and once garita reads the forge's approvals (urzua
-  MILE-393) the finding is non-blocking in urzua's report and garita decides.
+  on this finding alone. urzua's does not block on it alone today; once garita reads the forge's
+  approvals (urzua MILE-393), the finding never blocks urzua's report and garita alone decides.
 - **Every `needs` holds.** A change that needs two groups needs both. "Any one of" several groups
   cannot be said, and is not proposed.
 - **A judge turns it into `ask`** only when `resolved_at` is a commit the judge supplied, the
@@ -316,8 +316,7 @@ the sha256 of each path's proposed bytes itself before every call.
   there is nothing to bind, and a judge query on the written file after, where anything but `allow`
   stops the session.
 - **A delete or a rename.** A delete has no content, so the policy query alone judges it. A rename
-  is a delete of the old path and a write of the new one, in one call where the host allows, and
-  both must be `allow`. This matches RFC-3, where a renamed file matches on its old path too.
+  is a delete of the old path and a write of the new one, and both must be `allow`. This matches RFC-3, where a renamed file matches on its old path too.
 
 ### 9. Fit with the layers, and versioning
 
@@ -328,8 +327,8 @@ the sha256 of each path's proposed bytes itself before every call.
   A verdict is an object a gate report may carry, as a receipt is a file a gate may write.
 - **`examined` counts `paths`.** RFC-1 §2's unit names are examples of an open map, so `paths`
   needs no change there.
-- **Reserved names.** `verdict` and `policy` on a report, `needs` on a finding. No example in the
-  kit uses them otherwise.
+- **Reserved names.** `verdict` and `policy` on a report, `needs` on a finding, and `queries` on a
+  command in `describe` (at graduation). No example in the kit uses them otherwise.
 - **The keyword list holds.** The five schemas use only keywords `scripts/check_keywords.py`
   allows, and no boolean subschema. One construct is new to the kit's schemas: `const` with an
   empty array (`"const": []`), which says a list is empty where `maxItems` is not on the list. It
