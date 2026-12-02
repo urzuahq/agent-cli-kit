@@ -1,0 +1,11 @@
+{
+  "status": "fail",
+  "blocking": true,
+  "findings": [],
+  "examined": {
+    "paths": 2
+  },
+  "next_action": null,
+  "next_action_reason": null,
+  "next_action_inputs": []
+}

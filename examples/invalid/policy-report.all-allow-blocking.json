@@ -1,0 +1,32 @@
+{
+  "status": "fail",
+  "blocking": true,
+  "findings": [],
+  "examined": {
+    "paths": 2
+  },
+  "next_action": null,
+  "next_action_reason": null,
+  "next_action_inputs": [],
+  "policy": {
+    "schema": 1,
+    "base": "5d41402abc4b2a76b9719d911017c592a3f0b2c1",
+    "person": null,
+    "paths": [
+      {
+        "path": ".agent/settings.json",
+        "kind": "allow",
+        "needs_person": false,
+        "reason": "no-person-needed",
+        "class": "guarded"
+      },
+      {
+        "path": "docs/guide.md",
+        "kind": "allow",
+        "needs_person": false,
+        "reason": "no-person-needed",
+        "class": "routine"
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "status": "fail",
+  "blocking": true,
+  "examined": {
+    "paths": 1
+  },
+  "next_action": null,
+  "next_action_reason": null,
+  "next_action_inputs": [],
+  "findings": [
+    {
+      "rule": "urzua/diff.decider-required",
+      "severity": "error",
+      "check": "records",
+      "file": "docs/adr/ADR-4-x.md",
+      "message": "ADR-4 Status Draft to Accepted needs deciders",
+      "needs": {
+        "group": "deciders",
+        "logins": [
+          "alice",
+          "bob"
+        ],
+        "resolved_at": "5d41402abc4b2a76b9719d911017c592a3f0b2c1"
+      }
+    }
+  ],
+  "verdict": {
+    "schema": 1,
+    "kind": "maybe",
+    "bound": [
+      {
+        "path": "docs/adr/ADR-4-x.md",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      }
+    ],
+    "base": "5d41402abc4b2a76b9719d911017c592a3f0b2c1",
+    "person": "alice",
+    "whom": [
+      {
+        "group": "deciders",
+        "source": "urzua"
+      }
+    ],
+    "why": [
+      {
+        "rule": "urzua/diff.decider-required",
+        "path": "docs/adr/ADR-4-x.md",
+        "message": "ADR-4 Status Draft to Accepted needs the group deciders"
+      }
+    ],
+    "reasons": []
+  }
+}
