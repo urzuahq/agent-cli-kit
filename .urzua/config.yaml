@@ -72,6 +72,7 @@ record_types:
         - {name: Done means}
       exempt_statuses: [WontDo]
 rules:
+  diff.decider-required: {level: error, require_evidence: true}
   pointer.resolution: error
   section.duplicate: error
   section.order: error
@@ -97,5 +98,17 @@ rules:
 authority:
   decider_table: base
   waivable: never
+  # Agents open pull requests as the urzuahq-agents App, so a gated change needs the maintainer's
+  # approval on its head commit. Filing a Draft RFC or a Planned milestone is open; every other
+  # Status move, in or out, is gated. An accepted RFC is also listed by path here, in
+  # risk.protected and in CODEOWNERS, which scripts/check_accepted_protected.py enforces.
+  evidence: [pr-author, pr-approver]
+  deciders:
+    maintainers: {logins: [beauwilliams]}
+  gates:
+    - {type: rfc, to: [Discussion, Accepted, Rejected, Superseded], by: maintainers}
+    - {type: milestone, to: [InProgress, Done, WontDo], by: maintainers}
+    - paths: [".github", ".garita", ".orch", ".urzua", "Makefile", "scripts/check_accepted_protected.py", "docs/rfc/RFC-1-the-agent-cli-contract.md", "docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md", "docs/rfc/RFC-4-structured-in-and-out.md"]
+      by: maintainers
 harness:
   outside_writes: shared

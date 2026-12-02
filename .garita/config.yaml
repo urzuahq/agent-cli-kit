@@ -1,22 +1,28 @@
 schema_version: 1
 
 # Consumers vendor the schemas from a tag the maintainer cuts, so a schema change reaches
-# no one on merge. Records (docs/rfc/**) carry a Status that is the maintainer's.
-# Agents open pull requests as the urzuahq-agents App, so the author never counts.
+# no one on merge. guarded merges on review (decision 1064); protected is the highest class,
+# which every protected path gets, and needs the maintainer. Agents open pull requests as the
+# urzuahq-agents App, so the author never counts.
 risk:
   classes:
     - { name: routine, approvals: 0 }
     - { name: core, approvals: 0 }
-    - { name: guarded, approvals: 1, author_counts: false }
+    - { name: guarded, approvals: 0 }
+    - { name: protected, approvals: 1, author_counts: false }
   default: guarded
   protected:
     - ".github/**"
-    - "docs/rfc/**"
     - ".orch/**"
+    - ".urzua/**"
+    - "Makefile"
+    - "scripts/check_accepted_protected.py"
+    - "docs/rfc/RFC-1-the-agent-cli-contract.md"
+    - "docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md"
+    - "docs/rfc/RFC-4-structured-in-and-out.md"
   match:
-    - { paths: [".orch/**"], class: guarded }
     - { paths: ["README.md"], class: routine }
-    - { paths: ["schemas/**", "examples/**", "scripts/**", "tests/**", "Makefile"], class: core }
+    - { paths: ["schemas/**", "examples/**", "scripts/**", "tests/**"], class: core }
 
 checks:
   schemas:
