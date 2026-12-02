@@ -12,7 +12,9 @@ risk:
   protected:
     - ".github/**"
     - "docs/rfc/**"
+    - ".orch/**"
   match:
+    - { paths: [".orch/**"], class: guarded }
     - { paths: ["README.md"], class: routine }
     - { paths: ["schemas/**", "examples/**", "scripts/**", "tests/**", "Makefile"], class: core }
 
