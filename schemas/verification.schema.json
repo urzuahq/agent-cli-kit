@@ -43,6 +43,19 @@
           },
           "model": {"description": "What is modelled.", "type": "string", "pattern": "\\S"},
           "bounds": {"description": "The limits within which the property was checked.", "type": "string", "pattern": "\\S"},
+          "limits": {
+            "description": "The limits of bounds as numbers, so a tool can see that one was narrowed. Optional.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "value"],
+              "properties": {
+                "name": {"$ref": "#/$defs/text"},
+                "value": {"type": "integer", "minimum": 0},
+                "unit": {"description": "What the value counts. Optional.", "type": "string", "pattern": "\\S"}
+              }
+            }
+          },
           "assumptions": {
             "description": "What the property takes as given.",
             "type": "array",
