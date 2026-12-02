@@ -51,11 +51,11 @@
               "required": ["name", "value"],
               "properties": {
                 "name": {"$ref": "#/$defs/text"},
-                "value": {"type": "integer", "minimum": 0}
+                "value": {"type": "integer", "minimum": 0},
+                "unit": {"description": "What the value counts. Optional.", "type": "string", "pattern": "\\S"}
               }
             }
           },
-          "unit": {"description": "What each value in limits counts. Optional.", "type": "string", "pattern": "\\S"},
           "assumptions": {
             "description": "What the property takes as given.",
             "type": "array",

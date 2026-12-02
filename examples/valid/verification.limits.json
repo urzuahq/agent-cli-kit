@@ -40,14 +40,15 @@
       "limits": [
         {
           "name": "holders",
-          "value": 2
+          "value": 2,
+          "unit": "holders"
         },
         {
           "name": "steps",
-          "value": 8
+          "value": 8,
+          "unit": "transitions"
         }
-      ],
-      "unit": "states"
+      ]
     }
   ],
   "synced_at": "1111111111111111111111111111111111111111"

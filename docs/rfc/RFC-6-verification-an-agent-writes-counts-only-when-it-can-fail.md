@@ -89,7 +89,7 @@ Five top-level keys are required.
 | `properties` | list of properties | What is verified. |
 | `synced_at` | 40 lowercase hex characters, or null | The sync commit (§4). Null when the properties have never all passed. |
 
-A property has seven required keys and two optional ones.
+A property has seven required keys and one optional one.
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -99,12 +99,12 @@ A property has seven required keys and two optional ones.
 | `model` | non-blank string | What is modelled. |
 | `bounds` | non-blank string | The limits within which the property was checked, in prose. |
 | `limits` | list of limits, optional | The same limits as numbers, so a tool can compare them (below). |
-| `unit` | non-blank string, optional | What each value in `limits` counts, such as `characters`. |
 | `assumptions` | list of non-blank strings | What the property takes as given. May be empty. |
 | `broken_variants` | list of broken variants | The deliberate mutations the property must fail on (§3). |
 
-A limit is `{name, value}`: `name` is a non-blank string and `value` a non-negative integer, such
-as `{"name": "glob-length", "value": 3}`. `bounds` stays required prose, and `limits` adds the
+A limit is `{name, value, unit}`: `name` is a non-blank string, `value` a non-negative integer and
+the optional `unit` a non-blank string saying what the value counts, such as
+`{"name": "glob-length", "value": 3, "unit": "characters"}`. `bounds` stays required prose, and `limits` adds the
 numbers to it. A tool compares the `limits` of a record at the merge base with those at HEAD,
 matching names exactly. It reports a limit whose value went down, or that was removed, as a
 narrowed bound, which is a change §6 already puts before a person. A rise is a widening and is not
