@@ -15,12 +15,14 @@ risk:
     - ".github/**"
     - ".orch/**"
     - ".urzua/**"
+    - "Makefile"
+    - "scripts/check_accepted_protected.py"
     - "docs/rfc/RFC-1-the-agent-cli-contract.md"
     - "docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md"
     - "docs/rfc/RFC-4-structured-in-and-out.md"
   match:
     - { paths: ["README.md"], class: routine }
-    - { paths: ["schemas/**", "examples/**", "scripts/**", "tests/**", "Makefile"], class: core }
+    - { paths: ["schemas/**", "examples/**", "scripts/**", "tests/**"], class: core }
 
 checks:
   schemas:

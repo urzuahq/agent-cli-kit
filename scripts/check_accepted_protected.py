@@ -4,22 +4,43 @@ import re
 import sys
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-garita = (root / ".garita/config.yaml").read_text()
-owners = (root / ".github/CODEOWNERS").read_text().splitlines()
-urzua = (root / ".urzua/config.yaml").read_text()
+
+
+def lines(path):
+    return [line.split("#", 1)[0] for line in (root / path).read_text().splitlines()]
+
+
+garita = lines(".garita/config.yaml")
+owners = lines(".github/CODEOWNERS")
+urzua = lines(".urzua/config.yaml")
+
+
+def in_list_item(text, path):
+    return any(re.fullmatch(rf'\s*-\s*"{re.escape(path)}"\s*', line) for line in text)
+
+
+def in_gate_paths(text, path):
+    return any(
+        re.match(r"\s*-?\s*paths:\s*\[", line) and f'"{path}"' in line for line in text
+    )
+
+
+def owned(text, path):
+    return any(line.split()[:1] == [f"/{path}"] and len(line.split()) > 1 for line in text)
+
 
 failed = False
 for record in sorted((root / "docs/rfc").glob("*.md")):
-    status = re.search(r"^Status:\s*(\S+)", record.read_text(), re.M)
-    if not status or status.group(1) not in ("Accepted", "Superseded"):
+    status = re.search(r'^status:\s*"?([A-Za-z]+)"?', record.read_text(), re.M | re.I)
+    if not status or status.group(1).lower() not in ("accepted", "superseded"):
         continue
     path = record.relative_to(root).as_posix()
     missing = []
-    if f'"{path}"' not in garita:
+    if not in_list_item(garita, path):
         missing.append(".garita/config.yaml risk.protected")
-    if not any(line.split()[:1] == [f"/{path}"] and len(line.split()) > 1 for line in owners):
+    if not owned(owners, path):
         missing.append(".github/CODEOWNERS")
-    if f'"{path}"' not in urzua:
+    if not in_gate_paths(urzua, path):
         missing.append(".urzua/config.yaml authority gate paths")
     for where in missing:
         print(f"FAIL  {path} is {status.group(1)} but not in {where}", file=sys.stderr)
