@@ -316,7 +316,8 @@ the sha256 of each path's proposed bytes itself before every call.
   there is nothing to bind, and a judge query on the written file after, where anything but `allow`
   stops the session.
 - **A delete or a rename.** A delete has no content, so the policy query alone judges it. A rename
-  is a delete of the old path and a write of the new one, and both must be `allow`. This matches RFC-3, where a renamed file matches on its old path too.
+  is a delete of the old path and a write of the new one, and both must be `allow`. This matches
+  RFC-3, where a renamed file matches on its old path too.
 
 ### 9. Fit with the layers, and versioning
 
