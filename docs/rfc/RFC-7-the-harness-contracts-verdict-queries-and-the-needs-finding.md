@@ -263,8 +263,11 @@ stays allowed beside `blocking: true`, but its exit code follows this rule.
   hold.
 - **A judge reads `needs` whatever the finding's severity**, and no severity filter drops it.
   Whether it blocks the tool's own report stays the tool's decision (RFC-1 §2). In CI the forge
-  counts approvals, so a tool that only reports who must decide should not make its own report
-  block on this finding alone (open question 3).
+  counts approvals, so a tool that only reports who must decide does not make its own report block
+  on this finding alone. urzua's does not block on it alone today; once garita reads the forge's
+  approvals (urzua MILE-393), the finding never blocks urzua's report and garita alone decides.
+- **Every `needs` holds.** A change that needs two groups needs both. "Any one of" several groups
+  cannot be said, and is not proposed.
 - **A judge turns it into `ask`** only when `resolved_at` is a commit the judge supplied, the
   request's `person` is in `logins` at every commit the judge read, and nothing else refuses.
   Otherwise it is `refuse`, with a reason naming the group. An empty `logins`, or a `needs` the
@@ -287,7 +290,7 @@ interface in this draft. A native tool keeps its own way of taking content, and 
 wraps it (RFC-3 §7). What the kit fixes is the rule the needs finding carries: whatever the
 interface, the tool reads its configuration and authority at the commit the judge gives, and says
 which commit in `resolved_at`. A native tool may instead accept the §3 document with
-`query: "judge"` and print a gate report; whether the kit should require that is open question 5.
+`query: "judge"` and print a gate report, but the kit does not require it.
 
 ### 8. What a harness does with each verdict
 
@@ -312,6 +315,9 @@ the sha256 of each path's proposed bytes itself before every call.
 - **A write tool that gives no bytes first.** A policy query before, where `ask` is `refuse` since
   there is nothing to bind, and a judge query on the written file after, where anything but `allow`
   stops the session.
+- **A delete or a rename.** A delete has no content, so the policy query alone judges it. A rename
+  is a delete of the old path and a write of the new one, and both must be `allow`. This matches
+  RFC-3, where a renamed file matches on its old path too.
 
 ### 9. Fit with the layers, and versioning
 
@@ -322,8 +328,8 @@ the sha256 of each path's proposed bytes itself before every call.
   A verdict is an object a gate report may carry, as a receipt is a file a gate may write.
 - **`examined` counts `paths`.** RFC-1 §2's unit names are examples of an open map, so `paths`
   needs no change there.
-- **Reserved names.** `verdict` and `policy` on a report, `needs` on a finding. No example in the
-  kit uses them otherwise.
+- **Reserved names.** `verdict` and `policy` on a report, `needs` on a finding, and `queries` on a
+  command in `describe` (at graduation). No example in the kit uses them otherwise.
 - **The keyword list holds.** The five schemas use only keywords `scripts/check_keywords.py`
   allows, and no boolean subschema. One construct is new to the kit's schemas: `const` with an
   empty array (`"const": []`), which says a list is empty where `maxItems` is not on the list. It
@@ -337,7 +343,10 @@ the sha256 of each path's proposed bytes itself before every call.
   object to `schema` 2, and a reader refuses a `schema` it does not know.
 - **Graduation.** `draft` leaves the titles in a minor release, as a release candidate first, once
   garita's two queries and urzua's finding validate against the schemas in their own tests. Then
-  `needs` joins `finding.schema.json` as an optional key.
+  `needs` joins `finding.schema.json` as an optional key, and a command in `describe` may carry
+  `queries`, a list of `policy` and `judge`, naming the queries it answers, so a harness need not
+  probe. Until then a harness reads `stdin.format` and refuses when a query answers `not-run` with
+  `usage`.
 
 ### 10. What the kit fixes, and what stays each tool's
 
@@ -382,24 +391,21 @@ whether the command ran. RFC-1 §2 ties exit 1 to `blocking`, so the record keep
 
 ## Open questions
 
-Each has a default that fails closed.
+None. garita and urzua answered the eight this record first asked, and each answer kept the
+default:
 
-1. **Stdin or flags.** garita's drafts take flags and content files. Default: the §3 document, which
-   garita reads beside its flags. For garita to answer.
-2. **`needs` nested or flat.** Default: nested (§6). For urzua to answer.
-3. **Whether the needs finding blocks the tool's own report.** If urzua's own report blocks on it,
-   a pull request needing a group never passes urzua in CI once urzua stops checking approvers.
-   Default: it is the tool's decision; the kit recommends it not block alone.
-4. **"Any one of" several groups** cannot be said. Default: every `needs` holds.
-5. **The adapter input.** Whether a native tool that judges content must accept the §3 document.
-   Default: no; the adapter wraps the tool's own interface.
-6. **Deletions and renames.** No content to send. Default: a delete is judged by the policy query
-   alone, and a rename is a delete and a write.
-7. **Declaring a judge in `describe`.** Whether graduation adds a key for "answers the policy or
-   judge query", or a `scopes` word is enough. Default: the harness reads `stdin.format` and refuses
-   when a query answers `not-run` with `usage`.
-8. **Two accepted risks carry over.** `person` is not authenticated (garita RFC-13 §1), and the
-   post-write hash misses a link swapped in and back out (garita RFC-12).
+1. **Stdin or flags** (garita): the §3 document on stdin, read beside garita's flags, which stay for
+   tests and manual runs. garita's pins are its own keys in the document.
+2. **`needs` nested or flat** (urzua): nested, as §6 says.
+3. **Whether the needs finding blocks the tool's own report** (urzua): not on its own (§6).
+4. **"Any one of" several groups** (urzua): not proposed; every `needs` holds (§6).
+5. **The adapter input** (garita): the kit does not require the §3 document of a native tool (§7).
+6. **Deletions and renames** (garita): as §8 says.
+7. **Declaring a judge in `describe`** (garita): a `queries` key at graduation (§9).
+8. **Accepted risks** (garita): both carry over. `person` is not authenticated (garita RFC-13 §1),
+   and the post-write hash misses a link swapped in and back out (garita RFC-12). A judge also reads
+   policy from git objects the session can write, so it checks each object's hash and never trusts
+   the object store (garita#104).
 
 ## Revisions
 
@@ -407,6 +413,7 @@ Each has a default that fails closed.
 |---|---|
 | 2026-12-02 | Draft, from a design council of three proposals and two blind scorings. Asked for by central for the org plan the maintainer approved on 2026-12-01, and planned as MILE-4. |
 | 2026-12-02 | After review: the verdict echoes `base`; the policy report's schema ties `blocking` to its entries; strict base64; every `if` requires `kind`; no boolean subschema, and `"const": []` named (§9); §2 lists every rule the schemas hold; when a policy `ask` is actionable (§4); garita's changes in full (§11); a needs finding from work-tree configuration follows garita RFC-13 §2's interim rule (§6). |
+| 2026-12-02 | Open questions settled with garita's answers (Q1, Q5 to Q8, on PR #43) and urzua's (Q2 to Q4), relayed by central: stdin beside flags; nested `needs`; the finding does not block urzua's report on its own and is non-blocking once garita reads approvals; every `needs` holds; no required adapter input; deletes by policy alone and renames as delete plus write (§8); `queries` in `describe` at graduation (§9); a judge checks object hashes. |
 
 ## Non-goals
 
