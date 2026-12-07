@@ -329,7 +329,7 @@ the sha256 of each path's proposed bytes itself before every call.
 - **`examined` counts `paths`.** RFC-1 §2's unit names are examples of an open map, so `paths`
   needs no change there.
 - **Reserved names.** `verdict` and `policy` on a report, `needs` on a finding, and `queries` on a
-  command in `describe` (at graduation). No example in the kit uses them otherwise.
+  command in `describe` (at the first graduation step). No example in the kit uses them otherwise.
 - **The keyword list holds.** The five schemas use only keywords `scripts/check_keywords.py`
   allows, and no boolean subschema. One construct is new to the kit's schemas: `const` with an
   empty array (`"const": []`), which says a list is empty where `maxItems` is not on the list. It
@@ -403,7 +403,7 @@ default:
 4. **"Any one of" several groups** (urzua): not proposed; every `needs` holds (§6).
 5. **The adapter input** (garita): the kit does not require the §3 document of a native tool (§7).
 6. **Deletions and renames** (garita): as §8 says.
-7. **Declaring a judge in `describe`** (garita): a `queries` key at graduation (§9).
+7. **Declaring a judge in `describe`** (garita): a `queries` key at the first graduation step (§9).
 8. **Accepted risks** (garita): both carry over. `person` is not authenticated (garita RFC-13 §1),
    and the post-write hash misses a link swapped in and back out (garita RFC-12). A judge also reads
    policy from git objects the session can write, so it checks each object's hash and never trusts
@@ -417,7 +417,7 @@ default:
 | 2026-12-02 | After review: the verdict echoes `base`; the policy report's schema ties `blocking` to its entries; strict base64; every `if` requires `kind`; no boolean subschema, and `"const": []` named (§9); §2 lists every rule the schemas hold; when a policy `ask` is actionable (§4); garita's changes in full (§11); a needs finding from work-tree configuration follows garita RFC-13 §2's interim rule (§6). |
 | 2026-12-02 | Open questions settled with garita's answers (Q1, Q5 to Q8, on PR #43) and urzua's (Q2 to Q4), relayed by central: stdin beside flags; nested `needs`; the finding does not block urzua's report on its own and is non-blocking once garita reads approvals; every `needs` holds; no required adapter input; deletes by policy alone and renames as delete plus write (§8); `queries` in `describe` at graduation (§9); a judge checks object hashes. |
 | 2026-12-07 | §5: garita's judge prints `status: fail` with exit 1 for `ask` and `refuse`, as its policy query does; the earlier note that it printed `status: pass` for every verdict was stale. |
-| 2026-12-07 | §9: graduation in two steps. The verdict, query and reports graduate on garita's tests; the needs finding waits for urzua's. |
+| 2026-12-07 | §9: graduation in two steps. The verdict, query and reports graduate on garita's tests, with `queries` in `describe`; the needs finding waits for urzua's. |
 
 ## Non-goals
 
