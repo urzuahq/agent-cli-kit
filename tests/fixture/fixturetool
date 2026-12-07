@@ -168,6 +168,8 @@ def main():
         log(f"running {' '.join(args)}")
     if FAULT == "slow" and args != ["describe"]:
         time.sleep(30)
+    if FAULT == "reads-stdin":
+        sys.stdin.read()
     if args == ["describe"]:
         if FAULT == "describe-text":
             print("fixturetool has three commands")

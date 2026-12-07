@@ -74,6 +74,7 @@ def validate(schemas, schema, instances):
             + ["--output-format", "json", "--base-uri", schemas.resolve().as_uri() + "/"]
             + ["--schemafile", str(schemas / f"{schema}.schema.json")]
             + list(label_of),
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
         )
@@ -93,7 +94,13 @@ def validate(schemas, schema, instances):
 def run(argv, timeout, env):
     try:
         return subprocess.run(
-            argv, capture_output=True, encoding="utf-8", errors="replace", timeout=timeout, env=env
+            argv,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            env=env,
         )
     except subprocess.TimeoutExpired:
         return None

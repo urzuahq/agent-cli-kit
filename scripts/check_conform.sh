@@ -77,6 +77,27 @@ expect nothing-runs 0 "conform/not-run"
 expect nothing-runs 1 "conform/not-run conform/nothing-ran" --require-run
 expect "" 0 "" --require-run
 
+# A tool that reads stdin must get end of input, not the runner's own stdin: a pipe left open
+# would make every command it runs wait until the timeout.
+if python3 - "$tool" <<'PYTHON'
+import os, subprocess, sys
+env = dict(os.environ, FIXTURE_FAULT="reads-stdin")
+runner = subprocess.Popen(
+    [sys.executable, "scripts/conform.py", sys.argv[1], "--timeout", "5"],
+    stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
+)
+try:
+    sys.exit(runner.wait(timeout=60))
+finally:
+    runner.kill()
+PYTHON
+then
+  echo "ok    conform, an open stdin pipe: the tool reads end of input"
+else
+  echo "FAIL  conform, an open stdin pipe: the tool waited on the runner's stdin" >&2
+  failed=1
+fi
+
 not_run() {
   local label="$1" kind="$2" out status=0
   shift 2
