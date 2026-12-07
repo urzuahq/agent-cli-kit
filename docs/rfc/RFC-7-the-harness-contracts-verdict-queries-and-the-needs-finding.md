@@ -232,8 +232,8 @@ and one rule for it at both levels.
 **Exit 1 for `ask` and `refuse`.** RFC-1 §2 makes `blocking` true exactly when the exit code is 1,
 and leaves whether a finding blocks to the tool. A verdict that is not `allow` blocks the write, so
 it exits 1, and a hook written as `judge || deny` is safe. `status` stays the tool's word; the
-example's `fail` is one choice. garita's RFC-13 prints `status: pass` for every verdict, which
-stays allowed beside `blocking: true`, but its exit code follows this rule.
+example's `fail` is one choice. garita's judge prints `status: fail` with exit 1 for `ask` and
+`refuse`, as its policy query does.
 
 ### 6. The needs finding
 
@@ -414,6 +414,7 @@ default:
 | 2026-12-02 | Draft, from a design council of three proposals and two blind scorings. Asked for by central for the org plan the maintainer approved on 2026-12-01, and planned as MILE-4. |
 | 2026-12-02 | After review: the verdict echoes `base`; the policy report's schema ties `blocking` to its entries; strict base64; every `if` requires `kind`; no boolean subschema, and `"const": []` named (§9); §2 lists every rule the schemas hold; when a policy `ask` is actionable (§4); garita's changes in full (§11); a needs finding from work-tree configuration follows garita RFC-13 §2's interim rule (§6). |
 | 2026-12-02 | Open questions settled with garita's answers (Q1, Q5 to Q8, on PR #43) and urzua's (Q2 to Q4), relayed by central: stdin beside flags; nested `needs`; the finding does not block urzua's report on its own and is non-blocking once garita reads approvals; every `needs` holds; no required adapter input; deletes by policy alone and renames as delete plus write (§8); `queries` in `describe` at graduation (§9); a judge checks object hashes. |
+| 2026-12-07 | §5: garita's judge prints `status: fail` with exit 1 for `ask` and `refuse`, as its policy query does; the earlier note that it printed `status: pass` for every verdict was stale. |
 
 ## Non-goals
 
