@@ -33,16 +33,16 @@ report, `describe.schema.json` for `describe`. A tool that reads a verification 
 against `verification.schema.json`. A judge's answers are checked against
 `policy-report.schema.json` and `judge-report.schema.json`, the document it reads against
 `query.schema.json`, and a finding that needs a group against `needs-finding.schema.json`. These
-are drafts on `main` that no release carries yet.
+are drafts, first carried by `v1.1.1`.
 [`examples/`](examples) shows what passes and what does not.
 
 Vendor the schemas from a release tag. Tests then run against the local copy and need no network.
-The current release is `v1.1.0`.
+The current release is `v1.1.1`.
 
 ```sh
 (
   set -eu
-  tag=v1.1.0
+  tag=v1.1.1
   dest=tests/contract
   tmp="$(mktemp -d)"
   git clone --quiet --depth 1 --branch "$tag" https://github.com/urzuahq/agent-cli-kit "$tmp"
