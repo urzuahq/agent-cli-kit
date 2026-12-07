@@ -1,0 +1,28 @@
+{
+  "name": "garita",
+  "version": "0.3.0",
+  "contract_version": "1.1",
+  "system": 0,
+  "args": [],
+  "env": [],
+  "config": [],
+  "log": null,
+  "commands": [
+    {
+      "name": "judge",
+      "profile": "run",
+      "safe": true,
+      "scopes": [],
+      "metrics": [],
+      "args": [],
+      "stdin": {
+        "format": "json",
+        "means": "a query document"
+      },
+      "queries": [
+        "policy",
+        "judge"
+      ]
+    }
+  ]
+}
