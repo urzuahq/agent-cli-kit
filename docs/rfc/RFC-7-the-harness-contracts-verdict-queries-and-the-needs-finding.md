@@ -341,12 +341,14 @@ the sha256 of each path's proposed bytes itself before every call.
   weakens an `allow`.** A new `kind` would keep 1, since every reader refuses a `kind` it does not
   know. A condition on `allow`, a narrower meaning for `bound`, or a new required key moves the
   object to `schema` 2, and a reader refuses a `schema` it does not know.
-- **Graduation.** `draft` leaves the titles in a minor release, as a release candidate first, once
-  garita's two queries and urzua's finding validate against the schemas in their own tests. Then
-  `needs` joins `finding.schema.json` as an optional key, and a command in `describe` may carry
-  `queries`, a list of `policy` and `judge`, naming the queries it answers, so a harness need not
-  probe. Until then a harness reads `stdin.format` and refuses when a query answers `not-run` with
-  `usage`.
+- **Graduation.** It comes in two steps, each in a minor release, as a release candidate first.
+  The verdict, the query document and the two reports leave `draft` once garita's two queries
+  validate against them in garita's own tests; a command in `describe` may then carry `queries`, a
+  list of `policy` and `judge`, naming the queries it answers, so a harness need not probe. Until
+  then a harness reads `stdin.format` and refuses when a query answers `not-run` with `usage`. The
+  needs finding leaves `draft` once urzua's finding validates against it in urzua's own tests;
+  `needs` then joins `finding.schema.json` as an optional key. Neither of the first four schemas
+  refers to the needs finding, so the steps do not wait on each other.
 
 ### 10. What the kit fixes, and what stays each tool's
 
@@ -415,6 +417,7 @@ default:
 | 2026-12-02 | After review: the verdict echoes `base`; the policy report's schema ties `blocking` to its entries; strict base64; every `if` requires `kind`; no boolean subschema, and `"const": []` named (§9); §2 lists every rule the schemas hold; when a policy `ask` is actionable (§4); garita's changes in full (§11); a needs finding from work-tree configuration follows garita RFC-13 §2's interim rule (§6). |
 | 2026-12-02 | Open questions settled with garita's answers (Q1, Q5 to Q8, on PR #43) and urzua's (Q2 to Q4), relayed by central: stdin beside flags; nested `needs`; the finding does not block urzua's report on its own and is non-blocking once garita reads approvals; every `needs` holds; no required adapter input; deletes by policy alone and renames as delete plus write (§8); `queries` in `describe` at graduation (§9); a judge checks object hashes. |
 | 2026-12-07 | §5: garita's judge prints `status: fail` with exit 1 for `ask` and `refuse`, as its policy query does; the earlier note that it printed `status: pass` for every verdict was stale. |
+| 2026-12-07 | §9: graduation in two steps. The verdict, query and reports graduate on garita's tests; the needs finding waits for urzua's. |
 
 ## Non-goals
 
