@@ -33,7 +33,8 @@ report, `describe.schema.json` for `describe`. A tool that reads a verification 
 against `verification.schema.json`. A judge's answers are checked against
 `policy-report.schema.json` and `judge-report.schema.json`, the document it reads against
 `query.schema.json`, and a finding that needs a group against `needs-finding.schema.json`. These
-are drafts, first carried by `v1.1.1`.
+are stable from `v1.2.0`, which first carried them as `v1.2.0-rc.1`; the needs finding is still a
+draft.
 [`examples/`](examples) shows what passes and what does not.
 
 Vendor the schemas from a release tag. Tests then run against the local copy and need no network.
@@ -81,7 +82,7 @@ To move to a newer release, run the vendoring commands again with the new tag an
 A release is a tag `v<major>.<minor>.<patch>`; `<major>.<minor>` is the `contract_version` a tool
 prints. A patch changes nothing a schema accepts, a minor adds optional keys or list values, and a
 major may break. The receipt schema, the verification-record schema
-(`verification.schema.json`) and RFC-7's five schemas are drafts and may change in any release.
+(`verification.schema.json`) and the needs-finding schema are drafts and may change in any release.
 The rules are in RFC-1 §4.
 
 A consumer may read the schemas with its own code and stop on a JSON Schema keyword it does not
