@@ -1,8 +1,10 @@
 ---
 Stable-Id: 01M8V5YBNEJ1YSFW7W2QJJGRWJ
-Status: Draft
+Status: Accepted
 Date: 2026-12-02
+Accepted-on: 2026-12-07
 Author: beauwilliams
+Deciders: beauwilliams
 ---
 # 7 — The harness contracts: verdict, queries and the needs finding
 
