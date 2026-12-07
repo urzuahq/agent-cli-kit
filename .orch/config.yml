@@ -2,4 +2,6 @@ page:
   merge: true
   accept:
     check: "urzua check {record}"
+    from: [Draft, Discussion]
+    date: Accepted-on
   apply: true
