@@ -420,6 +420,7 @@ default:
 | 2026-12-02 | Open questions settled with garita's answers (Q1, Q5 to Q8, on PR #43) and urzua's (Q2 to Q4), relayed by central: stdin beside flags; nested `needs`; the finding does not block urzua's report on its own and is non-blocking once garita reads approvals; every `needs` holds; no required adapter input; deletes by policy alone and renames as delete plus write (§8); `queries` in `describe` at graduation (§9); a judge checks object hashes. |
 | 2026-12-07 | §5: garita's judge prints `status: fail` with exit 1 for `ask` and `refuse`, as its policy query does; the earlier note that it printed `status: pass` for every verdict was stale. |
 | 2026-12-07 | §9: graduation in two steps. The verdict, query and reports graduate on garita's tests, with `queries` in `describe`; the needs finding waits for urzua's. |
+| 2026-12-07 | Accepted by the maintainer with the status page's Accept button (task 1318), after the open questions were settled (#45), §5 matched garita's judge (#50) and §9 split graduation (#51). The schemas stay drafts until their graduation release (§9). |
 
 ## Non-goals
 
