@@ -44,9 +44,11 @@ Every document is a query (RFC-7 §3) with:
   the runner reports `not-run` with `error_kinds: ["environment"]`.
 - `person`: null. With no person, a correct judge never answers `ask` (RFC-7 §1), so the runner
   sees `allow` or `refuse`, and either passes.
-- `paths`: one path, the first file `git ls-files` lists at `HEAD` in byte order, or the path given
-  with `--query-path`. For a `judge` query its `content` is the file's bytes at `HEAD`, so the write
-  judged is one that changes nothing.
+- `paths`: one path, the first regular file (mode 100644 or 100755) that `git ls-tree -r -z --name-only
+  HEAD` lists, which is byte order and ignores the work tree and the index, or the path given with
+  `--query-path`. Symlinks and submodules are skipped. For a `judge` query its `content` is the
+  file's bytes in that commit, so the write judged is one that changes nothing. A judge that
+  refuses the file for a limit of its own (RFC-7 §3) passes.
 
 ### 3. The runs
 
@@ -63,7 +65,8 @@ A `not-run` answer to a declared query passes with a warning, as a `not-run` doe
 the `--require-run` flag fails a run where every declared query answered `not-run`.
 
 Then three requests a judge must refuse to read, each sent once with the first declared query, and
-each answered `not-run` with `usage` in `error_kinds`:
+each answered `not-run`, and the first also with `usage` in `error_kinds` (RFC-7 §3 fixes `usage`
+only for a query the command does not answer):
 
 - the query the command does not list, when it lists only one;
 - the same path twice (RFC-7 §3, strict in);
