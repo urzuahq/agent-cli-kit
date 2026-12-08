@@ -2,6 +2,7 @@
 """Check one tool against the agent CLI contract by running its own safe commands.
 
 usage: conform.py BINARY [--schemas DIR] [--timeout SECONDS] [--require-run]
+                  [--query-path PATH]
 
 Run it in the tool's own repository, against the tool's own binary. It runs
 `BINARY describe`, then every command `describe` marks safe and not exempt, in
@@ -11,8 +12,18 @@ tool conforms, 1 when it does not, and 2 when the check could not run.
 A command that answers `not-run` conforms, and was not exercised. The report
 says so with a warning for each and a count in `examined`. With --require-run,
 a run in which no safe command got further than `not-run` fails.
+
+A command whose `describe` entry lists `queries` (RFC-8) is then sent each query
+it lists on stdin, for one path at HEAD: the first regular file at HEAD in byte
+order, or --query-path. The runner checks each answer against its report schema and
+the reader rules a schema cannot state, then sends three requests the command
+must refuse to read. A query answered `not-run` warns, and with --require-run a
+run in which every declared query answered `not-run` fails. With queries
+declared and no commit at HEAD, the check cannot run.
 """
 import argparse
+import base64
+import hashlib
 import json
 import math
 import os
@@ -26,6 +37,7 @@ import tempfile
 VALIDATOR = "check-jsonschema==0.39.0"
 SCHEMA_OF_PROFILE = {"base": "report", "gate": "gate-report", "run": "run-report"}
 ERROR_KINDS = ["usage", "config", "environment", "internal"]
+SCHEMA_OF_QUERY = {"policy": "policy-report", "judge": "judge-report"}
 ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\+?=")
 
 findings = []
@@ -91,11 +103,12 @@ def validate(schemas, schema, instances):
         return errors
 
 
-def run(argv, timeout, env):
+def run(argv, timeout, env, document=None):
+    given = {"stdin": subprocess.DEVNULL} if document is None else {"input": json.dumps(document)}
     try:
         return subprocess.run(
             argv,
-            stdin=subprocess.DEVNULL,
+            **given,
             capture_output=True,
             encoding="utf-8",
             errors="replace",
@@ -254,6 +267,152 @@ def check_commands_as_arguments(report, command):
             fail("fix-argv-disagrees", f"the fix of {finding['rule']} is not its fix_argv", command)
 
 
+def git(*args):
+    done = subprocess.run(["git", *args], stdin=subprocess.DEVNULL, capture_output=True)
+    return done.stdout if done.returncode == 0 else None
+
+
+def query_target(query_path):
+    """Return the commit at HEAD, the path to send and its bytes there."""
+    head = git("rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+    if head is None:
+        raise CannotRun("there is no commit at HEAD to send as the queries' base")
+    if query_path is None:
+        listed = git("ls-tree", "-r", "-z", "HEAD") or b""
+        entries = [entry.split(b"\t", 1) for entry in listed.split(b"\0") if entry]
+        names = sorted(name for meta, name in entries if meta.split(b" ")[0] in (b"100644", b"100755"))
+        if not names:
+            raise CannotRun("there is no file at HEAD to send in the queries")
+        query_path = names[0].decode("utf-8", "surrogateescape")
+    content = git("cat-file", "blob", f"HEAD:{query_path}")
+    if content is None:
+        raise Usage(f"--query-path {query_path} is not a file at HEAD")
+    return head.decode().strip(), query_path, content
+
+
+def query_document(query, base, path, content, times=1):
+    entry = {"path": path}
+    if query == "judge":
+        entry["content"] = base64.b64encode(content).decode()
+    return {"schema": 1, "query": query, "base": base, "person": None, "paths": [entry] * times}
+
+
+def check_kind_lists(kind, answer, label, command):
+    full = {key for key in ("whom", "why", "reasons") if answer.get(key)}
+    must_be_full = {"allow": set(), "ask": {"whom", "why"}, "refuse": {"reasons"}}[kind]
+    wrong = sorted(full ^ must_be_full)
+    if wrong:
+        fail("query-kind-lists", f"{label} is {kind}, and {', '.join(wrong)} is empty or not as {kind} requires", command)
+
+
+def check_answer(query, report, base, path, content, command):
+    """Check the reader rules of RFC-7 §2 on an answer that validated and is not not-run."""
+    label = f"the {query} answer"
+    answer = report["verdict"] if query == "judge" else report["policy"]
+    entries = answer["bound"] if query == "judge" else answer["paths"]
+    if [entry["path"] for entry in entries] != [path]:
+        fail("query-paths", f"{label} does not name exactly {path!r}, once", command)
+    if query == "judge":
+        sent = hashlib.sha256(content).hexdigest()
+        if any(entry["path"] == path and entry["sha256"] != sent for entry in entries):
+            fail("query-sha256", f"{label} binds {path!r} to a sha256 other than that of the bytes sent", command)
+    if answer["base"] != base:
+        fail("query-base", f"{label} names base {answer['base']!r}, not the {base!r} sent", command)
+    if answer["person"] is not None:
+        fail("query-person", f"{label} names person {answer['person']!r}, and none was sent", command)
+    if query == "judge":
+        check_kind_lists(answer["kind"], answer, label, command)
+        return
+    for entry in entries:
+        if entry["kind"] == "ask" and not entry.get("whom"):
+            fail("query-kind-lists", f"{label} is ask for {entry['path']!r} with an empty whom", command)
+        if entry["kind"] == "ask" and answer["person"] is None:
+            fail("query-ask-person", f"{label} is ask for {entry['path']!r}, and no person was sent", command)
+    if any(entry["kind"] != "allow" for entry in entries) != (report["blocking"] is True):
+        fail("query-blocking", f"{label} has blocking {report['blocking']!r}, which disagrees with its strictest entry", command)
+
+
+def check_queries(runnable, binary, timeout, env, schemas, strict, query_path):
+    """Send each declared query, then the three requests a command must refuse (RFC-8).
+    Return how many queries were sent and how many got further than not-run."""
+    declared = []
+    for command in runnable:
+        if not command.get("queries"):
+            continue
+        if (command.get("stdin") or {}).get("format") != "json":
+            fail("queries-stdin", "lists queries and does not declare stdin format json", command["name"])
+        else:
+            declared.append(command)
+    if not declared:
+        return 0, 0
+    base, path, content = query_target(query_path)
+    sent = []
+    for command in declared:
+        argv = [binary] + command["name"].split(" ") + command.get("example", [])
+        queries = command["queries"]
+        for query in queries:
+            sent.append((command, argv, None, query_document(query, base, path, content)))
+        first = queries[0]
+        if set(queries) == {first}:
+            unlisted = "judge" if first == "policy" else "policy"
+            sent.append((command, argv, "query-refuse-unlisted", query_document(unlisted, base, path, content)))
+        sent.append((command, argv, "query-refuse-duplicate", query_document(first, base, path, content, 2)))
+        unknown = dict(query_document(first, base, path, content), conform_unknown_key=True)
+        sent.append((command, argv, "query-refuse-unknown-key", unknown))
+
+    answers = {}
+    for number, (command, argv, refuse, document) in enumerate(sent):
+        name, query = command["name"], document["query"]
+        done = run(argv, timeout, env, document)
+        if done is None:
+            fail("timeout", f"did not finish in {timeout:g} seconds on a {query} query", name)
+            continue
+        report = one_object(done.stdout)
+        if report is None:
+            fail("stdout", f"stdout is not one JSON object on a {query} query", name)
+            continue
+        if strict and done.stderr:
+            fail("stderr", f"wrote to stderr on a {query} query", name)
+        answers[number] = (report, done.returncode)
+
+    valid = {}
+    for query, schema in SCHEMA_OF_QUERY.items():
+        of_query = {number: answers[number][0] for number in answers if sent[number][3]["query"] == query}
+        errors = validate(schemas, schema, of_query)
+        for number, messages in errors.items():
+            for message in messages:
+                fail("report-schema", f"a {sent[number][3]['query']} answer: {message}", sent[number][0]["name"])
+        valid.update({number: answers[number] for number in of_query if number not in errors})
+
+    asked = exercised = 0
+    for number, (command, argv, refuse, document) in enumerate(sent):
+        name, query = command["name"], document["query"]
+        asked += refuse is None
+        if refuse is not None and number in answers:
+            report, code = answers[number]
+            usage = refuse != "query-refuse-unlisted" or "usage" in (report.get("error_kinds") or [])
+            if report.get("status") != "not-run" or not usage or code != 2:
+                what = refuse.removeprefix("query-refuse-")
+                needed = "not-run with usage" if refuse == "query-refuse-unlisted" else "not-run"
+                fail(refuse, f"a request it must refuse ({what}) was not answered {needed} and exit 2", name)
+        if number not in valid:
+            continue
+        report, code = valid[number]
+        check_exit_code("gate", report, code, name)
+        if strict:
+            check_commands_as_arguments(report, name)
+            check_error_kinds(report, name)
+        if refuse is not None:
+            continue
+        if report["status"] == "not-run":
+            kinds = ", ".join(report.get("error_kinds", [])) or "no error_kinds"
+            fail("query-not-run", f"answered the {query} query not-run ({kinds}), so it was not exercised", name, "warning")
+        else:
+            exercised += 1
+            check_answer(query, report, base, path, content, name)
+    return asked, exercised
+
+
 def stable(report, code):
     """What the contract fixes in a report, leaving out what may differ between two
     runs: durations, times, run ids and paths that carry them."""
@@ -282,6 +441,7 @@ def main(arguments):
     parser.add_argument("--schemas", default=str(pathlib.Path(__file__).resolve().parent.parent / "schemas"))
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--require-run", action="store_true")
+    parser.add_argument("--query-path")
     options = parser.parse_args(arguments)
     if not (math.isfinite(options.timeout) and options.timeout > 0):
         raise Usage("--timeout is a number of seconds greater than 0")
@@ -353,6 +513,9 @@ def main(arguments):
             exercised += 1
     if options.require_run and exercised == 0:
         fail("nothing-ran", "no safe command got further than not-run")
+    queries, queries_exercised = check_queries(runnable, binary, timeout, env, schemas, strict, options.query_path)
+    if options.require_run and queries and queries_exercised == 0:
+        fail("queries-nothing-ran", "every declared query answered not-run")
 
     first = next((c["name"] for c in runnable if c["name"] in valid), None)
     if has_log and first is not None:
@@ -392,7 +555,12 @@ def main(arguments):
             fail("version-line", f"--version did not print exactly {expected!r} and exit 0")
         elif done.stderr:
             fail("stderr", "--version wrote to stderr")
-    return {"commands": len(runnable), "exercised": exercised}
+    return {
+        "commands": len(runnable),
+        "exercised": exercised,
+        "queries": queries,
+        "queries_exercised": queries_exercised,
+    }
 
 
 def emit(report, code):
