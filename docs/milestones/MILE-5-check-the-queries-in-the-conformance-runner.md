@@ -24,4 +24,4 @@ mean garita passed one shared test in its own CI.
 - `scripts/conform.py` runs the query checks of RFC-8 §3 for a command that lists `queries`.
 - The fixture tool answers both queries, and `scripts/check_conform.sh` shows the runner fail it for each reader rule and each of the three refused requests broken on purpose.
 - `make check` passes.
-- garita passes the runner against `v1.2.0-rc.2` in its CI.
+- garita passes the runner against `v1.2.0-rc.3` in its CI.
