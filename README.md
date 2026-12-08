@@ -111,6 +111,13 @@ so that a broken fixture cannot pass unnoticed. It needs `python3` and either `u
 `--schemas DIR` points it at a vendored copy of the schemas, and `--timeout SECONDS` changes the
 limit for each command, which is 60.
 
+A command whose `describe` entry lists `queries` must declare `stdin` format `json`. The runner
+sends it each query it lists, with `person` null, `base` the commit at `HEAD` and one path: the
+first regular file at `HEAD` in byte order, or the one `--query-path PATH` names. It checks each
+answer against its report schema and the reader rules of RFC-7 §2, then sends three requests the
+command must refuse to read, each to be answered `not-run` with exit 2, and the undeclared query
+also with `usage` (RFC-8).
+
 ## Run the check locally
 
 ```sh

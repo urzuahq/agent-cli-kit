@@ -73,9 +73,26 @@ expect top-names-command 1 "conform/arg-name-unknown"
 expect old-key-idle 1 "conform/error-kind-replaced"
 expect contract-1.0 0 ""
 expect no-example 0 "conform/not-run"
-expect nothing-runs 0 "conform/not-run"
-expect nothing-runs 1 "conform/not-run conform/nothing-ran" --require-run
+expect nothing-runs 0 "conform/not-run conform/query-not-run"
+expect nothing-runs 1 "conform/not-run conform/nothing-ran conform/queries-nothing-ran conform/query-not-run" --require-run
 expect "" 0 "" --require-run
+expect "" 0 "" --query-path README.md
+expect judge-stdin-text 1 "conform/queries-stdin"
+expect judge-base 1 "conform/query-base"
+expect judge-person 1 "conform/query-person"
+expect judge-sha256 1 "conform/query-sha256"
+expect judge-path-missing 1 "conform/query-paths"
+expect judge-path-twice 1 "conform/query-paths"
+expect judge-ask-no-person 1 "conform/query-ask-person"
+expect judge-lists 1 "conform/query-kind-lists"
+expect judge-unlisted 1 "conform/query-refuse-unlisted"
+expect judge-unlisted-config 1 "conform/query-refuse-unlisted"
+expect judge-refuse-config 0 ""
+expect judge-duplicate 1 "conform/query-refuse-duplicate"
+expect judge-unknown-key 1 "conform/query-refuse-unknown-key"
+expect judge-only 0 "conform/not-run" --require-run
+expect judge-not-run 0 "conform/not-run conform/query-not-run"
+expect judge-not-run 1 "conform/not-run conform/queries-nothing-ran conform/query-not-run" --require-run
 
 # A tool that reads stdin must get end of input, not the runner's own stdin: a pipe left open
 # would make every command it runs wait until the timeout.
@@ -113,6 +130,19 @@ not_run() {
 not_run "missing binary" environment tests/fixture/no-such-tool
 not_run "no arguments" usage
 not_run "a timeout of zero" usage "$tool" --timeout 0
+not_run "a query path not at HEAD" usage "$tool" --query-path no/such/file
+
+no_commit="$(mktemp -d)"
+git -C "$no_commit" init -q
+status=0
+out="$(cd "$no_commit" && python3 "$root/scripts/conform.py" "$root/$tool" --schemas "$root/schemas" 2>&1)" || status=$?
+rm -rf "$no_commit"
+if [ "$status" -eq 2 ] && printf '%s' "$out" | tr -d ' \n' | grep -q '"error_kinds":\["environment"\]'; then
+  echo "ok    conform, queries with no commit at HEAD: exit 2, not-run, environment"
+else
+  echo "FAIL  conform, queries with no commit at HEAD: expected exit 2 and environment, got exit $status" >&2
+  failed=1
+fi
 
 if python3 scripts/test_split.py; then
   echo "ok    conform, command splitting"
