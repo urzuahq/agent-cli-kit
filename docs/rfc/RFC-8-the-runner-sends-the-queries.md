@@ -1,8 +1,10 @@
 ---
 Stable-Id: 01M9A0XN7TZX3YBJW2TEHCHA1Y
-Status: Draft
+Status: Accepted
 Date: 2026-12-08
+Accepted-on: 2026-12-08
 Author: beauwilliams
+Deciders: beauwilliams
 ---
 # 8 — The runner sends the queries
 
