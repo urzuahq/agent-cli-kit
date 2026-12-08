@@ -21,6 +21,7 @@ risk:
     - "docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md"
     - "docs/rfc/RFC-4-structured-in-and-out.md"
     - "docs/rfc/RFC-7-the-harness-contracts-verdict-queries-and-the-needs-finding.md"
+    - "docs/rfc/RFC-8-the-runner-sends-the-queries.md"
   match:
     - { paths: ["README.md"], class: routine }
     - { paths: ["schemas/**", "examples/**", "scripts/**", "tests/**"], class: core }

@@ -11,3 +11,4 @@
 /docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md @beauwilliams
 /docs/rfc/RFC-4-structured-in-and-out.md @beauwilliams
 /docs/rfc/RFC-7-the-harness-contracts-verdict-queries-and-the-needs-finding.md @beauwilliams
+/docs/rfc/RFC-8-the-runner-sends-the-queries.md @beauwilliams
