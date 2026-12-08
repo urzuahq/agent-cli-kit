@@ -272,18 +272,27 @@ def git(*args):
     return done.stdout if done.returncode == 0 else None
 
 
+def is_utf8(name):
+    try:
+        name.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def query_target(query_path):
     """Return the commit at HEAD, the path to send and its bytes there."""
     head = git("rev-parse", "--verify", "--quiet", "HEAD^{commit}")
     if head is None:
         raise CannotRun("there is no commit at HEAD to send as the queries' base")
     if query_path is None:
-        listed = git("ls-tree", "-r", "-z", "HEAD") or b""
+        listed = git("ls-tree", "-r", "-z", "--full-tree", "HEAD") or b""
         entries = [entry.split(b"\t", 1) for entry in listed.split(b"\0") if entry]
         names = sorted(name for meta, name in entries if meta.split(b" ")[0] in (b"100644", b"100755"))
+        names = [name for name in names if is_utf8(name)]
         if not names:
             raise CannotRun("there is no file at HEAD to send in the queries")
-        query_path = names[0].decode("utf-8", "surrogateescape")
+        query_path = names[0].decode("utf-8")
     content = git("cat-file", "blob", f"HEAD:{query_path}")
     if content is None:
         raise Usage(f"--query-path {query_path} is not a file at HEAD")
