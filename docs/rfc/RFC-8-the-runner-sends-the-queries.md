@@ -46,9 +46,10 @@ Every document is a query (RFC-7 §3) with:
   the runner reports `not-run` with `error_kinds: ["environment"]`.
 - `person`: null. With no person, a correct judge never answers `ask` (RFC-7 §1), so the runner
   sees `allow` or `refuse`, and either passes.
-- `paths`: one path, the first regular file (mode 100644 or 100755) that `git ls-tree -r -z --name-only
-  HEAD` lists, which is byte order and ignores the work tree and the index, or the path given with
-  `--query-path`. Symlinks and submodules are skipped. For a `judge` query its `content` is the
+- `paths`: one path, the first regular file (mode 100644 or 100755) whose name is UTF-8 that `git ls-tree
+  -r -z --full-tree HEAD` lists, which is byte order from the repository's root and ignores the
+  work tree and the index, or the path given with `--query-path`. Symlinks and submodules are
+  skipped, and so are names that are not UTF-8, which a JSON string cannot carry. For a `judge` query its `content` is the
   file's bytes in that commit, so the write judged is one that changes nothing. A judge that
   refuses the file for a limit of its own (RFC-7 §3) passes.
 
@@ -64,7 +65,9 @@ For each query in `queries`, one run with that query. For each run the runner ch
   `kind` requires; and no path's own `kind` is stricter than the call's.
 
 A `not-run` answer to a declared query passes with a warning, as a `not-run` does in RFC-4 §8, and
-the `--require-run` flag fails a run where every declared query answered `not-run`.
+the `--require-run` flag fails a run where every declared query answered `not-run`. A query answered
+past `not-run` counts as a command that got further than `not-run` (RFC-4 §8), so a tool whose only
+safe command is a judge passes `--require-run` when its queries are exercised.
 
 Then three requests a judge must refuse to read, each sent once with the first declared query, and
 each answered `not-run`, and the first also with `usage` in `error_kinds` (RFC-7 §3 fixes `usage`
@@ -106,17 +109,16 @@ The needs finding is unaffected and waits for urzua (RFC-7 §9).
 
 ## Open questions
 
-1. Should `v1.2.0` wait for this runner (§6), or ship on garita's own tests and carry the runner in
-   `v1.3.0`? Waiting means the final tag needs a candidate and garita's CI run against it, so it
-   lands later and depends on garita's pace. Shipping now means `v1.2.0` graduates shapes only each
-   tool's own tests have checked, and the runner becomes a 1.3 obligation instead. This RFC
-   proposes waiting: the final tag then means one shared test passed in the tool's own CI.
+None. `v1.2.0` waits for this runner (§6): the maintainer chose "wait: v1.2.0 after garita passes
+rc.2" on decision 1482.
 
 ## Revisions
 
 | Date | Change |
 |---|---|
 | 2026-12-08 | Draft. |
+| 2026-12-08 | The maintainer answered the open question on decision 1482: "wait: v1.2.0 after garita passes rc.2" (§6). From the implementation's review: the path is chosen from the repository's root and skips names that are not UTF-8 (§2), and an exercised query satisfies `--require-run` (§3). |
+| 2026-12-08 | Accepted by the maintainer with the status page's Accept button (task 1483). |
 
 ## References
 
