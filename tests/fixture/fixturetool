@@ -188,7 +188,10 @@ def judge(text):
         refuse_to_read("stdin is not a query document")
     if FAULT == "judge-unlisted-config" and query["query"] == "judge":
         refuse_to_read("this command does not answer the judge query")
-    if set(query) - {"schema", "query", "base", "person", "paths"} and FAULT != "judge-unknown-key":
+    known = {"schema", "query", "base", "person", "paths"} | ({"fixture_pin"} if FAULT == "judge-needs-pin" else set())
+    if FAULT == "judge-needs-pin" and query.get("fixture_pin") != "ok":
+        refuse_to_read("the query lacks the repository pin this tool requires")
+    if set(query) - known and FAULT != "judge-unknown-key":
         refuse_to_read("the query carries a key this tool does not define")
     paths = [entry["path"] for entry in query["paths"]]
     if len(set(paths)) != len(paths) and FAULT != "judge-duplicate":

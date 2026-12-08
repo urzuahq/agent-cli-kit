@@ -93,6 +93,8 @@ expect judge-unknown-key 1 "conform/query-refuse-unknown-key"
 expect judge-only 0 "conform/not-run" --require-run
 expect judge-not-run 0 "conform/not-run conform/query-not-run"
 expect judge-not-run 1 "conform/not-run conform/queries-nothing-ran conform/query-not-run" --require-run
+expect judge-needs-pin 1 "conform/queries-nothing-ran conform/query-not-run" --require-run
+expect judge-needs-pin 0 "" --require-run --query-keys '{"fixture_pin":"ok"}'
 
 # A tool that reads stdin must get end of input, not the runner's own stdin: a pipe left open
 # would make every command it runs wait until the timeout.
@@ -131,6 +133,8 @@ not_run "missing binary" environment tests/fixture/no-such-tool
 not_run "no arguments" usage
 not_run "a timeout of zero" usage "$tool" --timeout 0
 not_run "a query path not at HEAD" usage "$tool" --query-path no/such/file
+not_run "query keys that are not an object" usage "$tool" --query-keys '[]'
+not_run "query keys that set a key of the query" usage "$tool" --query-keys '{"base":"x"}'
 
 no_commit="$(mktemp -d)"
 git -C "$no_commit" init -q
