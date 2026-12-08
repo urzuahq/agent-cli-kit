@@ -90,6 +90,7 @@ expect judge-unlisted-config 1 "conform/query-refuse-unlisted"
 expect judge-refuse-config 0 ""
 expect judge-duplicate 1 "conform/query-refuse-duplicate"
 expect judge-unknown-key 1 "conform/query-refuse-unknown-key"
+expect judge-only 0 "conform/not-run" --require-run
 expect judge-not-run 0 "conform/not-run conform/query-not-run"
 expect judge-not-run 1 "conform/not-run conform/queries-nothing-ran conform/query-not-run" --require-run
 

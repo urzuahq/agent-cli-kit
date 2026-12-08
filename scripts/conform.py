@@ -520,11 +520,11 @@ def main(arguments):
             fail("not-run", f"answered not-run ({kinds}), so it was not exercised", name, "warning")
         else:
             exercised += 1
-    if options.require_run and exercised == 0:
-        fail("nothing-ran", "no safe command got further than not-run")
     queries, queries_exercised = check_queries(runnable, binary, timeout, env, schemas, strict, options.query_path)
     if options.require_run and queries and queries_exercised == 0:
         fail("queries-nothing-ran", "every declared query answered not-run")
+    if options.require_run and exercised + queries_exercised == 0:
+        fail("nothing-ran", "no safe command got further than not-run")
 
     first = next((c["name"] for c in runnable if c["name"] in valid), None)
     if has_log and first is not None:

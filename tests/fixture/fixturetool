@@ -176,6 +176,8 @@ def refuse_to_read(error):
 
 def judge(text):
     """Answer allow for every path; with no person, a correct judge never asks."""
+    if not text.strip() and FAULT == "judge-only":
+        refuse_to_read("stdin is not a query document")
     if not text.strip():
         emit({"status": "pass", "blocking": False, "findings": [], "examined": {"paths": 0}, **action(None, None, None, [])}, 0)
     try:
@@ -291,6 +293,8 @@ def main():
             describe["commands"][4]["stdin"]["format"] = "text"
         if FAULT in ("judge-unlisted", "judge-unlisted-config"):
             describe["commands"][4]["queries"] = ["policy"]
+        if FAULT == "judge-only":
+            describe["commands"] = [describe["commands"][4]]
         json.dump(describe, sys.stdout)
         sys.stdout.write("\n")
         return
