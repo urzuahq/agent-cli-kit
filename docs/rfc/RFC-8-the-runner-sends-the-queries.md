@@ -105,8 +105,10 @@ The needs finding is unaffected and waits for urzua (RFC-7 §9).
 ## Open questions
 
 1. Should `v1.2.0` wait for this runner (§6), or ship on garita's own tests and carry the runner in
-   `v1.3.0`? This RFC proposes waiting: a release candidate is cheap, and the final tag then means
-   one test passed in the tool's own CI.
+   `v1.3.0`? Waiting means the final tag needs a candidate and garita's CI run against it, so it
+   lands later and depends on garita's pace. Shipping now means `v1.2.0` graduates shapes only each
+   tool's own tests have checked, and the runner becomes a 1.3 obligation instead. This RFC
+   proposes waiting: the final tag then means one shared test passed in the tool's own CI.
 
 ## Revisions
 
