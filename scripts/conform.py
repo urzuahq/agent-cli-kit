@@ -2,7 +2,7 @@
 """Check one tool against the agent CLI contract by running its own safe commands.
 
 usage: conform.py BINARY [--schemas DIR] [--timeout SECONDS] [--require-run]
-                  [--query-path PATH]
+                  [--query-path PATH] [--query-keys JSON]
 
 Run it in the tool's own repository, against the tool's own binary. It runs
 `BINARY describe`, then every command `describe` marks safe and not exempt, in
@@ -15,7 +15,8 @@ a run in which no safe command got further than `not-run` fails.
 
 A command whose `describe` entry lists `queries` (RFC-8) is then sent each query
 it lists on stdin, for one path at HEAD: the first regular file at HEAD in byte
-order, or --query-path. The runner checks each answer against its report schema and
+order, or --query-path. --query-keys JSON, an object, adds a judge's own keys to every
+document sent, the three requests below included. The runner checks each answer against its report schema and
 the reader rules a schema cannot state, then sends three requests the command
 must refuse to read. A query answered `not-run` warns, and with --require-run a
 run in which every declared query answered `not-run` fails. With queries
@@ -299,11 +300,30 @@ def query_target(query_path):
     return head.decode().strip(), query_path, content
 
 
-def query_document(query, base, path, content, times=1):
+QUERY_OWN_KEYS = ("schema", "query", "base", "person", "paths", "conform_unknown_key")
+
+
+def query_keys_of(text):
+    if text is None:
+        return {}
+    try:
+        keys = json.loads(text)
+    except ValueError:
+        raise Usage("--query-keys is not JSON")
+    if not isinstance(keys, dict):
+        raise Usage("--query-keys is a JSON object")
+    taken = [key for key in QUERY_OWN_KEYS if key in keys]
+    if taken:
+        raise Usage(f"--query-keys cannot carry {', '.join(taken)}, which the runner sets")
+    return keys
+
+
+def query_document(query, base, path, content, times=1, keys=None):
     entry = {"path": path}
     if query == "judge":
         entry["content"] = base64.b64encode(content).decode()
-    return {"schema": 1, "query": query, "base": base, "person": None, "paths": [entry] * times}
+    document = {"schema": 1, "query": query, "base": base, "person": None, "paths": [entry] * times}
+    return {**(keys or {}), **document}
 
 
 def check_kind_lists(kind, answer, label, command):
@@ -341,7 +361,7 @@ def check_answer(query, report, base, path, content, command):
         fail("query-blocking", f"{label} has blocking {report['blocking']!r}, which disagrees with its strictest entry", command)
 
 
-def check_queries(runnable, binary, timeout, env, schemas, strict, query_path):
+def check_queries(runnable, binary, timeout, env, schemas, strict, query_path, keys):
     """Send each declared query, then the three requests a command must refuse (RFC-8).
     Return how many queries were sent and how many got further than not-run."""
     declared = []
@@ -360,13 +380,13 @@ def check_queries(runnable, binary, timeout, env, schemas, strict, query_path):
         argv = [binary] + command["name"].split(" ") + command.get("example", [])
         queries = command["queries"]
         for query in queries:
-            sent.append((command, argv, None, query_document(query, base, path, content)))
+            sent.append((command, argv, None, query_document(query, base, path, content, keys=keys)))
         first = queries[0]
         if set(queries) == {first}:
             unlisted = "judge" if first == "policy" else "policy"
-            sent.append((command, argv, "query-refuse-unlisted", query_document(unlisted, base, path, content)))
-        sent.append((command, argv, "query-refuse-duplicate", query_document(first, base, path, content, 2)))
-        unknown = dict(query_document(first, base, path, content), conform_unknown_key=True)
+            sent.append((command, argv, "query-refuse-unlisted", query_document(unlisted, base, path, content, keys=keys)))
+        sent.append((command, argv, "query-refuse-duplicate", query_document(first, base, path, content, 2, keys)))
+        unknown = dict(query_document(first, base, path, content, keys=keys), conform_unknown_key=True)
         sent.append((command, argv, "query-refuse-unknown-key", unknown))
 
     answers = {}
@@ -451,9 +471,11 @@ def main(arguments):
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--require-run", action="store_true")
     parser.add_argument("--query-path")
+    parser.add_argument("--query-keys")
     options = parser.parse_args(arguments)
     if not (math.isfinite(options.timeout) and options.timeout > 0):
         raise Usage("--timeout is a number of seconds greater than 0")
+    keys = query_keys_of(options.query_keys)
     schemas = pathlib.Path(options.schemas)
     binary, timeout = options.binary, options.timeout
     if not (schemas / "describe.schema.json").is_file():
@@ -520,7 +542,7 @@ def main(arguments):
             fail("not-run", f"answered not-run ({kinds}), so it was not exercised", name, "warning")
         else:
             exercised += 1
-    queries, queries_exercised = check_queries(runnable, binary, timeout, env, schemas, strict, options.query_path)
+    queries, queries_exercised = check_queries(runnable, binary, timeout, env, schemas, strict, options.query_path, keys)
     if options.require_run and queries and queries_exercised == 0:
         fail("queries-nothing-ran", "every declared query answered not-run")
     if options.require_run and exercised + queries_exercised == 0:

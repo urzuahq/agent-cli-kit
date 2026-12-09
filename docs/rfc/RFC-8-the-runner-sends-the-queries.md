@@ -52,6 +52,13 @@ Every document is a query (RFC-7 §3) with:
   skipped, and so are names that are not UTF-8, which a JSON string cannot carry. For a `judge` query its `content` is the
   file's bytes in that commit, so the write judged is one that changes nothing. A judge that
   refuses the file for a limit of its own (RFC-7 §3) passes.
+- the judge's own keys, when the caller gives them with `--query-keys`, a JSON object whose keys
+  the runner adds to every document it sends, the three of §3 included. RFC-7 §3 lets a request
+  carry a judge's own keys, such as garita's repository pins, and lets a judge refuse a request
+  without one it requires. A pin names one repository on one machine, so `describe` cannot carry
+  it; the tool's CI computes it and passes it here. The runner does not read the values. A key the
+  query itself defines (`schema`, `query`, `base`, `person`, `paths`) or `conform_unknown_key` is a
+  usage error, and so is anything other than a JSON object.
 
 ### 3. The runs
 
@@ -83,8 +90,10 @@ A different answer to any of the three fails.
 ### 4. What the runner does not check
 
 Whether a path should be `allow` or `refuse` is each judge's policy (RFC-7 §10). The runner never
-sends a person, a write that changes a file, or a judge's own keys, and it runs nothing outside
-the tool's own repository, as RFC-4 §8 says.
+sends a person or a write that changes a file, sends a judge's own keys only as `--query-keys`
+gives them (§2), and runs nothing outside the tool's own repository, as RFC-4 §8 says. Whether a
+judge may fill a missing pin from its working directory is the judge's own rule; the runner gives
+no tool a reason to.
 
 ### 5. What conformance to 1.2 means
 
@@ -94,7 +103,8 @@ exactly when it conforms to 1.1.
 
 ### 6. Release
 
-The runner ships in `v1.2.0-rc.2`. `v1.2.0` is tagged when garita passes it against that candidate.
+The runner ships in `v1.2.0-rc.2`, and `--query-keys` in `v1.2.0-rc.3`. `v1.2.0` is tagged when
+garita passes the runner against a candidate that carries both.
 The needs finding is unaffected and waits for urzua (RFC-7 §9).
 
 ## Alternatives
@@ -119,6 +129,7 @@ rc.2" on decision 1482.
 | 2026-12-08 | Draft. |
 | 2026-12-08 | The maintainer answered the open question on decision 1482: "wait: v1.2.0 after garita passes rc.2" (§6). From the implementation's review: the path is chosen from the repository's root and skips names that are not UTF-8 (§2), and an exercised query satisfies `--require-run` (§3). |
 | 2026-12-08 | Accepted by the maintainer with the status page's Accept button (task 1483). |
+| 2026-12-08 | Amendment: `--query-keys` (§2, §4, §6). garita's judge requires its repository pins (RFC-7 §3) and answered every query from `v1.2.0-rc.2`'s runner `not-run`, so `--require-run` failed it. A pin is machine-specific, so the tool's CI passes it to the runner rather than `describe` or a default from the working directory. Ships in `v1.2.0-rc.3`. |
 
 ## References
 

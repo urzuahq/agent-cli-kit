@@ -113,7 +113,10 @@ limit for each command, which is 60.
 
 A command whose `describe` entry lists `queries` must declare `stdin` format `json`. The runner
 sends it each query it lists, with `person` null, `base` the commit at `HEAD` and one path: the
-first regular file at `HEAD` in byte order, or the one `--query-path PATH` names. It checks each
+first regular file at `HEAD` in byte order, or the one `--query-path PATH` names. `--query-keys JSON`, an object, adds a judge's own keys,
+such as repository pins, to every document the runner sends, the three requests below included;
+the runner does not read the values, and a key the query defines or `conform_unknown_key` is a
+usage error. It checks each
 answer against its report schema and the reader rules of RFC-7 §2, then sends three requests the
 command must refuse to read, each to be answered `not-run` with exit 2, and the undeclared query
 also with `usage` (RFC-8).
