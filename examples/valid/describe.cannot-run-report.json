@@ -1,0 +1,26 @@
+{
+  "name": "examplegate",
+  "version": "0.3.0",
+  "contract_version": "1.3",
+  "system": 0,
+  "args": [],
+  "env": [],
+  "config": [],
+  "log": null,
+  "commands": [
+    {
+      "name": "hook pre-commit",
+      "profile": "exempt",
+      "safe": false,
+      "scopes": [],
+      "metrics": [],
+      "args": [],
+      "stdin": {
+        "format": "text",
+        "means": "nothing; git gives a pre-commit hook no input"
+      },
+      "protocol": "git-hook",
+      "cannot_run": "report"
+    }
+  ]
+}
