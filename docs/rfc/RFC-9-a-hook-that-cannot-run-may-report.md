@@ -1,8 +1,10 @@
 ---
 Stable-Id: 01M9E6ZFHD3B4M5G63M4Q175PM
-Status: Draft
+Status: Accepted
 Date: 2026-12-09
+Accepted-on: 2026-12-09
 Author: beauwilliams
+Deciders: beauwilliams
 ---
 # 9 — A hook that cannot run may report
 
