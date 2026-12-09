@@ -108,7 +108,7 @@ authority:
   gates:
     - {type: rfc, to: [Discussion, Accepted, Rejected, Superseded], by: maintainers}
     - {type: milestone, to: [InProgress, Done, WontDo], by: maintainers}
-    - paths: [".github", ".garita", ".orch", ".urzua", "Makefile", "scripts/check_accepted_protected.py", "docs/rfc/RFC-1-the-agent-cli-contract.md", "docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md", "docs/rfc/RFC-4-structured-in-and-out.md", "docs/rfc/RFC-7-the-harness-contracts-verdict-queries-and-the-needs-finding.md", "docs/rfc/RFC-8-the-runner-sends-the-queries.md"]
+    - paths: [".github", ".garita", ".orch", ".urzua", "Makefile", "scripts/check_accepted_protected.py", "docs/rfc/RFC-1-the-agent-cli-contract.md", "docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md", "docs/rfc/RFC-4-structured-in-and-out.md", "docs/rfc/RFC-7-the-harness-contracts-verdict-queries-and-the-needs-finding.md", "docs/rfc/RFC-8-the-runner-sends-the-queries.md", "docs/rfc/RFC-9-a-hook-that-cannot-run-may-report.md"]
       by: maintainers
 harness:
   outside_writes: shared
