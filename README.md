@@ -38,12 +38,12 @@ draft.
 [`examples/`](examples) shows what passes and what does not.
 
 Vendor the schemas from a release tag. Tests then run against the local copy and need no network.
-The current release is `v1.1.1`.
+The current release is `v1.2.0`.
 
 ```sh
 (
   set -eu
-  tag=v1.1.1
+  tag=v1.2.0
   dest=tests/contract
   tmp="$(mktemp -d)"
   git clone --quiet --depth 1 --branch "$tag" https://github.com/urzuahq/agent-cli-kit "$tmp"
