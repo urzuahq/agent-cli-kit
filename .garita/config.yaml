@@ -15,6 +15,7 @@ risk:
   # a person; agents merge the rest on green CI and a second agent's review of the head.
   protected:
     - ".github/workflows/**"
+    - ".github/CODEOWNERS"
     - "Makefile"
     - "scripts/check.sh"
     - "scripts/check_keywords.py"

@@ -1,6 +1,7 @@
 # Only protected paths have an owner (decision 2607): the workflows and the scripts CI runs.
 # Everything else merges once CI is green and a second agent reviewed the exact head.
 /.github/workflows/ @beauwilliams
+/.github/CODEOWNERS @beauwilliams
 /Makefile   @beauwilliams
 /scripts/check.sh @beauwilliams
 /scripts/check_keywords.py @beauwilliams
