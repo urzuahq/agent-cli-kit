@@ -1,9 +1,9 @@
 schema_version: 1
 
 # Consumers vendor the schemas from a tag the maintainer cuts, so a schema change reaches
-# no one on merge. guarded merges on review (decision 1064); protected is the highest class,
-# which every protected path gets, and needs the maintainer. Agents open pull requests as the
-# urzuahq-agents App, so the author never counts.
+# no one on merge. Decision 2607: agents merge on green CI and a second agent's review; the
+# maintainer keeps only what gates merges or releases. protected needs the maintainer, and the
+# author (the urzuahq-agents App) never counts.
 risk:
   classes:
     - { name: routine, approvals: 0 }
@@ -11,13 +11,10 @@ risk:
     - { name: guarded, approvals: 0 }
     - { name: protected, approvals: 1, author_counts: false }
   default: guarded
-  # Sized by urzua's RFC-56: only what is hard to detect or undo, or would weaken the guard.
-  # Records, schemas, docs and code merge on green CI and review; a revert undoes them.
+  # The workflow that gates merges, and what it runs: a PR's CI runs the PR's own copy, so a
+  # weakened check would pass itself.
   protected:
-    - ".github/**"
-    - ".orch/**"
-    - ".podio/**"
-    - ".urzua/config.yaml"
+    - ".github/workflows/**"
     - "Makefile"
     - "scripts/check.sh"
     - "scripts/check_keywords.py"
