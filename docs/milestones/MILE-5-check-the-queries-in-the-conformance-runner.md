@@ -1,6 +1,6 @@
 ---
 Stable-Id: 01M9A0XNMPKP18KRP9N8P9CG24
-Status: Planned
+Status: Done
 Date: 2026-12-08
 Author: beauwilliams
 Blocked-on: —
@@ -21,7 +21,7 @@ mean garita passed one shared test in its own CI.
 
 ## Done means
 
-- `scripts/conform.py` runs the query checks of RFC-8 §3 for a command that lists `queries`.
-- The fixture tool answers both queries, and `scripts/check_conform.sh` shows the runner fail it for each reader rule and each of the three refused requests broken on purpose.
-- `make check` passes.
-- garita passes the runner against `v1.2.0-rc.3` in its CI.
+- `scripts/conform.py` runs the query checks of RFC-8 §3 for a command that lists `queries`. — evidence: code:scripts/conform.py
+- The fixture tool answers both queries, and `scripts/check_conform.sh` shows the runner fail it for each reader rule and each of the three refused requests broken on purpose. — evidence: test:scripts/check_conform.sh
+- `make check` passes. — evidence: test:scripts/check.sh
+- garita passes the runner against `v1.2.0-rc.3` in its CI. — waived: process-outcome -- garita's CI passed the runner against `v1.2.0-rc.3`, and `v1.2.0` was tagged at d58c5a9 on the maintainer's decision 2483; the pass lives in another repository's CI, not at a path here
