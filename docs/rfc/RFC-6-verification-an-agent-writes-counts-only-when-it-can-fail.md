@@ -1,8 +1,10 @@
 ---
 Stable-Id: 01M8M0Q19BRWHVPSWMDV3KV2JT
-Status: Draft
+Status: Accepted
 Date: 2026-11-29
+Accepted-on: 2026-12-10
 Author: beauwilliams
+Deciders: beauwilliams
 ---
 # 6 — Verification an agent writes counts only when it can fail
 
