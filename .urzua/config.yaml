@@ -110,3 +110,13 @@ authority:
       by: maintainers
 harness:
   outside_writes: shared
+relation_pairs:
+  - name: sequencing
+    forward: "Depends-on"
+    inverse: "Blocks"
+    reciprocity: none
+    cross_type: true
+    acyclic: true
+roadmap:
+  pairs: ["sequencing"]
+  work_types: [milestone]
