@@ -275,6 +275,7 @@ None. The four questions this record first asked are answered in §2, §3 and §
 | 2026-11-29 | After review: the record is not among its own target paths, nor inside a directory that is, and paths are literal and must exist; staleness needs `synced_at` to be an ancestor of HEAD and counts uncommitted, staged and untracked changes but not ignored files, and a check needs the history back to `synced_at` (§4); every change to a record, its harness or a patch needs a person, moving `synced_at` included (§6); the prior art says only what its source says; RFC-4 is no longer cited. |
 | 2026-11-29 | The prior art is named, after the maintainer chose "name public sources and tools" on decision 304 on the org's status page. |
 | 2026-12-02 | The four open questions are answered, by the domain orchestrator under MILE-2: a record is a file named `*.verification.json`, anywhere in the repository (§2); a property states one claim, and a statement that joins independent claims is several properties (§3); a stale record is a finding, and whether it blocks is the tool's policy (§4); a property may carry optional `limits`, upper bounds paired by record, property and name, and a lowered or removed limit, or one whose unit changed, is a narrowed bound (§2). |
+| 2026-12-10 | Accepted by the maintainer with the status page's Accept button (task 2957). `schemas/verification.schema.json` stays a draft, outside the release promise, until a tool's run settles its shape. |
 
 ## Non-goals
 
