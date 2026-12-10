@@ -29,14 +29,9 @@ record_types:
     required_fields: [Stable-Id, Status, Date, Author]
     header_shape: yaml-frontmatter
     prefix: MILE
-    known_fields: [Implements, Depends-on, Blocks, Blocked-on, Target, Estimate, Priority]
+    known_fields: [Implements, Depends-on, Blocks, Blocked-on]
     pointer_fields: [Implements, Depends-on, Blocks]
     narrative_fields: [Blocked-on]
-    schedule:
-      target: "Target"
-      estimate: "Estimate"
-      priority: "Priority"
-      priority_order: ["P0", "P1", "P2", "P3"]
     statuses:
       values: [Planned, InProgress, Done, WontDo]
       initial: [Planned, Done]
