@@ -1,14 +1,10 @@
-# Only protected paths have an owner: the gate's own configuration, the check that keeps
-# accepted records protected, and the Accepted records.
+# Only protected paths have an owner: what CI and the gates run, and the rules that gate merges.
 # Everything else merges once required checks, garita and an independent review pass.
 /.github/   @beauwilliams
 /.garita/   @beauwilliams
 /.orch/     @beauwilliams
-/.urzua/    @beauwilliams
+/.podio/    @beauwilliams
+/.urzua/config.yaml @beauwilliams
 /Makefile   @beauwilliams
-/scripts/check_accepted_protected.py @beauwilliams
-/docs/rfc/RFC-1-the-agent-cli-contract.md @beauwilliams
-/docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md @beauwilliams
-/docs/rfc/RFC-4-structured-in-and-out.md @beauwilliams
-/docs/rfc/RFC-7-the-harness-contracts-verdict-queries-and-the-needs-finding.md @beauwilliams
-/docs/rfc/RFC-8-the-runner-sends-the-queries.md @beauwilliams
+/scripts/check.sh @beauwilliams
+/scripts/check_keywords.py @beauwilliams
