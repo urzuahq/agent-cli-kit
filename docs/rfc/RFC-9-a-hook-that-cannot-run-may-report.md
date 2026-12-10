@@ -1,8 +1,10 @@
 ---
 Stable-Id: 01M9E6ZFHD3B4M5G63M4Q175PM
-Status: Draft
+Status: Accepted
 Date: 2026-12-09
+Accepted-on: 2026-12-09
 Author: beauwilliams
+Deciders: beauwilliams
 ---
 # 9 — A hook that cannot run may report
 
@@ -98,6 +100,7 @@ None.
 | Date | Change |
 |---|---|
 | 2026-12-09 | Draft, asked for by central for urzua's ADR-114, which the maintainer will decide together with this RFC. |
+| 2026-12-09 | Accepted by the maintainer with the status page's Accept button (task 2351), together with urzua's ADR-114 (its card 2348). The schema change of §7 follows in its own pull request and ships in `v1.3.0-rc.1`. |
 
 ## References
 
