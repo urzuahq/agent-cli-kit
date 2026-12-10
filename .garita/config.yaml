@@ -11,13 +11,10 @@ risk:
     - { name: guarded, approvals: 0 }
     - { name: protected, approvals: 1, author_counts: false }
   default: guarded
-  # Sized by urzua's RFC-56: only what is hard to detect or undo, or would weaken the guard.
-  # Records, schemas, docs and code merge on green CI and review; a revert undoes them.
+  # Decision 2607: only the workflows and the scripts CI runs to pass or fail a change need
+  # a person; agents merge the rest on green CI and a second agent's review of the head.
   protected:
-    - ".github/**"
-    - ".orch/**"
-    - ".podio/**"
-    - ".urzua/config.yaml"
+    - ".github/workflows/**"
     - "Makefile"
     - "scripts/check.sh"
     - "scripts/check_keywords.py"

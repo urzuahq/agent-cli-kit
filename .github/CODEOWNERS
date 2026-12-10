@@ -1,10 +1,6 @@
-# Only protected paths have an owner: what CI and the gates run, and the rules that gate merges.
-# Everything else merges once required checks, garita and an independent review pass.
-/.github/   @beauwilliams
-/.garita/   @beauwilliams
-/.orch/     @beauwilliams
-/.podio/    @beauwilliams
-/.urzua/config.yaml @beauwilliams
+# Only protected paths have an owner (decision 2607): the workflows and the scripts CI runs.
+# Everything else merges once CI is green and a second agent reviewed the exact head.
+/.github/workflows/ @beauwilliams
 /Makefile   @beauwilliams
 /scripts/check.sh @beauwilliams
 /scripts/check_keywords.py @beauwilliams
