@@ -11,18 +11,16 @@ risk:
     - { name: guarded, approvals: 0 }
     - { name: protected, approvals: 1, author_counts: false }
   default: guarded
+  # Sized by urzua's RFC-56: only what is hard to detect or undo, or would weaken the guard.
+  # Records, schemas, docs and code merge on green CI and review; a revert undoes them.
   protected:
     - ".github/**"
     - ".orch/**"
-    - ".urzua/**"
+    - ".podio/**"
+    - ".urzua/config.yaml"
     - "Makefile"
-    - "scripts/check_accepted_protected.py"
-    - "docs/rfc/RFC-1-the-agent-cli-contract.md"
-    - "docs/rfc/RFC-3-the-run-profile-a-gate-that-runs-other-checks.md"
-    - "docs/rfc/RFC-4-structured-in-and-out.md"
-    - "docs/rfc/RFC-7-the-harness-contracts-verdict-queries-and-the-needs-finding.md"
-    - "docs/rfc/RFC-8-the-runner-sends-the-queries.md"
-    - "docs/rfc/RFC-9-a-hook-that-cannot-run-may-report.md"
+    - "scripts/check.sh"
+    - "scripts/check_keywords.py"
   match:
     - { paths: ["README.md"], class: routine }
     - { paths: ["schemas/**", "examples/**", "scripts/**", "tests/**"], class: core }
