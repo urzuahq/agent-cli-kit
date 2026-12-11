@@ -1,0 +1,31 @@
+name: full
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  schemas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: validate the examples against the schemas
+        run: make check
+
+  full:
+    name: full
+    needs: [schemas]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: urzuahq/platform/ci/actions/ci-gate@9682b81b3a90e091ddb859b2906a5dd88a8d2aa7 # v0.11.1
+        with:
+          needs: ${{ toJSON(needs) }}
