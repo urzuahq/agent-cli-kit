@@ -29,9 +29,16 @@ record_types:
     required_fields: [Stable-Id, Status, Date, Author]
     header_shape: yaml-frontmatter
     prefix: MILE
-    known_fields: [Implements, Depends-on, Blocks, Blocked-on]
+    known_fields: [Implements, Depends-on, Blocks, Blocked-on, Priority, Target, Estimate]
     pointer_fields: [Implements, Depends-on, Blocks]
     narrative_fields: [Blocked-on]
+    # P0 now (this week, at most three, the first is the headline), P1 next (about two weeks),
+    # P2 later, P3 someday. `urzua roadmap` orders by Priority, then Target.
+    schedule:
+      priority: Priority
+      priority_order: [P0, P1, P2, P3]
+      target: Target
+      estimate: Estimate
     statuses:
       values: [Planned, InProgress, Done, WontDo]
       initial: [Planned, Done]
