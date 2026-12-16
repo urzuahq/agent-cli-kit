@@ -99,15 +99,13 @@ authority:
   decider_table: base
   waivable: never
   # Agents open pull requests as the urzuahq-agents App, so a gated change needs the maintainer's
-  # approval on its head commit. Decision 2607: only a record's move to Accepted, and the paths
-  # that gate merges, are the maintainer's. The path gate matches risk.protected and CODEOWNERS.
+  # approval on its head commit. Decisions 2607 and 4104: only a record's move to Accepted is the
+  # maintainer's.
   evidence: [pr-author, pr-approver]
   deciders:
     maintainers: {logins: [beauwilliams]}
   gates:
     - {type: rfc, to: [Accepted], by: maintainers}
-    - paths: [".github/workflows", "Makefile", "scripts/check.sh", "scripts/check_keywords.py"]
-      by: maintainers
 harness:
   outside_writes: shared
 relation_pairs:
