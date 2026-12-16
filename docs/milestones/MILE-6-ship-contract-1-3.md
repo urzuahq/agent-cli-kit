@@ -24,7 +24,9 @@ untested, and urzua's ADR-114 waits on the final tag to declare `report` on its 
 
 ## Done means
 
-- urzua vendors `v1.3.0-rc.1`, declares `cannot_run` on its hook commands, and passes `scripts/conform.py --require-run` against it in its CI.
-- garita passes the runner against `v1.3.0-rc.1`, or the release notes say why it stays on 1.2.
-- `v1.3.0` is tagged on the candidate's commit, or on the next candidate's if a consumer finds a fault, by the scope's release domain.
-- `README.md` names `v1.3.0` as the current release.
+- The release candidate is the last `v1.3.0-rc.N` cut: `v1.3.0-rc.1` unless a consumer finds a fault that needs another.
+- urzua vendors the release candidate, declares `cannot_run` on its hook commands, and passes `scripts/conform.py --require-run` against it in its CI.
+- urzua's own tests show each installed hook script, with the binary taken away, printing the `not-run` report and acting as its declared `cannot_run` says (RFC-9; the runner does not run hooks, RFC-4 §8).
+- garita passes the runner against the release candidate, or the release notes say why it stays on 1.2.
+- `v1.3.0` is tagged on the release candidate's commit by the scope's release domain.
+- `README.md` names `v1.3.0` as the current release, and its vendoring example uses `v1.3.0`.
