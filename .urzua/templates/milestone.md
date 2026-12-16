@@ -3,6 +3,9 @@ Stable-Id: assigned by `urzua new`; never written by hand
 Status: Planned
 Date: YYYY-MM-DD
 Author: login
+Priority: P0 now (this week), P1 next (about two weeks), P2 later, P3 someday
+Target: YYYY-MM-DD, required for P0 and P1
+Estimate: how long the work takes, e.g. 1 day
 Blocked-on: what has to be true before this can move, citing a record id if there is one; `—` if nothing
 ---
 # NNNN — Title
