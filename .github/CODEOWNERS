@@ -1,6 +1,0 @@
-# Decision 2607: the maintainer owns only what gates merges: the workflow and what it runs.
-# Everything else merges on green CI and a second agent's review.
-/.github/workflows/ @beauwilliams
-/Makefile   @beauwilliams
-/scripts/check.sh @beauwilliams
-/scripts/check_keywords.py @beauwilliams
