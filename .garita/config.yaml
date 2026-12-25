@@ -6,8 +6,8 @@ schema_version: 1
 #
 # Decision 4749: garita protects .github/workflows/** unless release_builtin names it. The
 # workflows named for releasing, publishing or deploying still need an approval the author can't
-# give, because a tag or a published artifact can't be recalled. So do this file and CODEOWNERS,
-# which hold that list. Patterns match in any letter case.
+# give, because a tag or a published artifact can't be recalled. So do this file, urzua's config
+# and CODEOWNERS, which say what needs an approval. Patterns match in any letter case.
 risk:
   classes:
     - { name: routine, approvals: 0 }
@@ -22,6 +22,7 @@ risk:
     - ".github/workflows/*deploy*"
     - ".github/CODEOWNERS"
     - ".garita/config.yaml"
+    - ".urzua/config.yaml"
   match:
     - { paths: ["README.md"], class: routine }
     - { paths: ["schemas/**", "examples/**", "scripts/**", "tests/**", ".github/workflows/**", "Makefile"], class: core }

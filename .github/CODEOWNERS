@@ -1,0 +1,4 @@
+# The config files that say what needs the maintainer's approval.
+/.github/CODEOWNERS    @beauwilliams
+/.garita/config.yaml   @beauwilliams
+/.urzua/config.yaml    @beauwilliams

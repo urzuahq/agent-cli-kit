@@ -107,13 +107,15 @@ authority:
   decider_table: base
   waivable: never
   # Agents open pull requests as the urzuahq-agents App, so a gated change needs the maintainer's
-  # approval on its head commit. Decisions 2607 and 4104: only a record's move to Accepted is the
-  # maintainer's.
+  # approval on its head commit. Decisions 2607 and 4104: of a record's moves, only the one to
+  # Accepted is the maintainer's. The config files below are also in .github/CODEOWNERS and the
+  # protected list in .garita/config.yaml.
   evidence: [pr-author, pr-approver]
   deciders:
     maintainers: {logins: [beauwilliams]}
   gates:
     - {type: rfc, to: [Accepted], by: maintainers}
+    - {paths: [".urzua/config.yaml", ".garita/config.yaml", ".github/CODEOWNERS"], by: maintainers}
 harness:
   outside_writes: shared
 relation_pairs:
